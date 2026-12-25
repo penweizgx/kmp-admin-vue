@@ -1,0 +1,82 @@
+{
+  "name": "kmp-admin-vue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KMP Admin，基于 vue-vben-admin（Ant Design Vue Next 版本）构建的管理后台",
+  "keywords": [
+    "monorepo",
+    "turbo",
+    "vben",
+    "vue",
+    "vue admin",
+    "antdv-next"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/penweizgx/kmp-admin-vue.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "bootstrap": "pnpm install",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build",
+    "build:analyze": "turbo build:analyze",
+    "build:web": "pnpm run build --filter=@vben/web-antdv-next",
+    "check": "pnpm run check:circular && pnpm run check:dep && pnpm run check:type",
+    "check:circular": "vsh check-circular",
+    "check:dep": "vsh check-dep",
+    "check:type": "turbo run typecheck",
+    "clean": "node ./scripts/clean.mjs",
+    "commit": "czg",
+    "dev": "pnpm -F @vben/web-antdv-next run dev",
+    "format": "vsh lint --format",
+    "lint": "vsh lint",
+    "postinstall": "pnpm -r run --if-present stub",
+    "preinstall": "npx only-allow pnpm",
+    "prepare": "is-ci || pnpm exec lefthook install",
+    "preview": "pnpm -F @vben/web-antdv-next run preview",
+    "reinstall": "pnpm run clean -- --del-lock && pnpm install",
+    "test:unit": "vitest run --dom",
+    "update:deps": "npx taze -r -w"
+  },
+  "dependencies": {
+    "sortablejs": "catalog:"
+  },
+  "devDependencies": {
+    "@tsdown/css": "catalog:",
+    "@types/node": "catalog:",
+    "@vben/commitlint-config": "workspace:*",
+    "@vben/eslint-config": "workspace:*",
+    "@vben/oxfmt-config": "workspace:*",
+    "@vben/oxlint-config": "workspace:*",
+    "@vben/stylelint-config": "workspace:*",
+    "@vben/tailwind-config": "workspace:*",
+    "@vben/tsconfig": "workspace:*",
+    "@vben/vite-config": "workspace:*",
+    "@vben/vsh": "workspace:*",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vitejs/plugin-vue-jsx": "catalog:",
+    "cross-env": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "is-ci": "catalog:",
+    "lefthook": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "rimraf": "catalog:",
+    "tailwindcss": "catalog:",
+    "tsdown": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.12.0",
+    "pnpm": ">=11.0.0"
+  },
+  "packageManager": "pnpm@11.16.0"
+}

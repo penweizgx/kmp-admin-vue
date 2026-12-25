@@ -1,0 +1,16 @@
+{
+  "viewStudent": "查看学生档案",
+  "returnAdmission": "返回招生登记",
+  "openStudentList": "学生列表",
+  "returnStudentList": "返回学生列表",
+  "returnWorkspace": "返回工作台",
+  "stay": "继续编辑",
+  "discardAndLeave": "放弃并离开",
+  "busy": "请先完成当前办理再离开。",
+  "resumeFailed": "未能恢复原招生登记，请重试或返回列表。",
+  "abandon": "放弃恢复",
+  "recordChanged": "原登记已变化，请重新选择。",
+  "outsidePage": "原登记不在当前页。",
+  "pageChanged": "原页码已失效，已跳到最后一页。",
+  "scopeChanged": "原招生校区已失去授权，已退出原任务。"
+}

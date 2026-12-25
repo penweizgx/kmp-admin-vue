@@ -1,0 +1,16 @@
+{
+  "daily": "View attendance",
+  "tenant": "Shared term",
+  "campus": "Campus #{id} only",
+  "review": "Review changes",
+  "confirm": "Confirm save",
+  "back": "Back to edit",
+  "unset": "Unset",
+  "clear": "Clear",
+  "yes": "Yes",
+  "no": "No",
+  "readonly": "Read-only settings",
+  "before": "Previous",
+  "after": "New",
+  "scopeFailed": "Attendance scope unavailable. Refresh roster."
+}

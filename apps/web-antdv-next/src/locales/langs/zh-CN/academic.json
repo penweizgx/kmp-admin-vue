@@ -1,0 +1,16 @@
+{
+  "daily": "查看当日考勤",
+  "tenant": "机构通用",
+  "campus": "仅校区 #{id}",
+  "review": "核对变更",
+  "confirm": "确认保存",
+  "back": "返回修改",
+  "unset": "未设置",
+  "clear": "清除",
+  "yes": "是",
+  "no": "否",
+  "readonly": "配置只读",
+  "before": "原值",
+  "after": "新值",
+  "scopeFailed": "考勤范围加载失败，请刷新名册"
+}

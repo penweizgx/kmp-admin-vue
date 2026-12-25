@@ -1,0 +1,60 @@
+.billing-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.billing-toolbar > label {
+  display: grid;
+  gap: 4px;
+  min-width: 9rem;
+}
+
+.billing-money {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.billing-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 20rem);
+  gap: 16px;
+  align-items: start;
+}
+
+.billing-student-split {
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+}
+
+.billing-sticky {
+  position: sticky;
+  top: 0;
+}
+
+.billing-table {
+  min-width: 0;
+}
+
+.billing-summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 12px 0;
+  background: hsl(var(--card));
+}
+
+@media (max-width: 768px) {
+  .billing-split,
+  .billing-student-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billing-sticky {
+    position: static;
+  }
+
+  .billing-toolbar > label {
+    flex: 1 1 9rem;
+  }
+}

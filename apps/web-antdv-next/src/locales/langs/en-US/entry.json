@@ -1,0 +1,21 @@
+{
+  "title": "Staff onboarding",
+  "profile": "Profile",
+  "unit": "Organization",
+  "account": "Account",
+  "roles": "Explicit grants",
+  "teaching": "Teaching",
+  "linked": "Linked",
+  "unlinked": "Not linked",
+  "noGrant": "No explicit grants",
+  "loading": "Checking",
+  "active": "Active",
+  "retired": "Retired",
+  "unknown": "Unverified",
+  "open": "Open assignments: {count}",
+  "none": "No open assignments",
+  "hint": "Link accounts and assign roles or classes as needed. Check assignment dates, campus and permissions separately from role status.",
+  "setup": "Organization setup",
+  "setupHint": "Review the available steps in order. Editing depends on the permissions on each page.",
+  "platformHint": "Platform administration is separate from the current organization."
+}

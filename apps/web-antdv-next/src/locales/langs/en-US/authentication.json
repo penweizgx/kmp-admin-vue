@@ -1,0 +1,15 @@
+{
+  "noWorkspace": "This account cannot enter any tenant yet",
+  "noWorkspaceDesc": "Sign-in succeeded, but this account has not been linked to an employee in any tenant yet. Please ask an administrator to add your account to the organization.",
+  "relogin": "Back to login",
+  "selectTenant": "Select institution",
+  "selectTenantSubtitle": "Choose an institution. To switch later, use the account menu.",
+  "switchTenant": "Switch Tenant",
+  "passwordLengthTip": "Password must be 6-16 characters",
+  "passwordSpaceTip": "Password must not contain spaces",
+  "demoBadge": "Demo",
+  "demoBannerTitle": "Online Demo Environment",
+  "demoLoginTitle": "Demo Quick Login",
+  "demoLoginHint": "Click a role to sign in directly",
+  "demoLoginHintWithTenant": "Click a role to sign in · {tenantName}"
+}

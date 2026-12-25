@@ -1,0 +1,303 @@
+{
+  "dailyRoster": {
+    "quick": {
+      "replay": "Retry original batch ({count})",
+      "all": "All",
+      "pending": "Pending",
+      "absence": "Unresolved absences",
+      "confirmed": "Confirmed {confirmed} / {total}",
+      "basis": "Present and on leave count as confirmed",
+      "rest": "No attendance required. Historical records remain visible. Actions depend on permissions and day status.",
+      "zero": "No attendance expected",
+      "retryOne": "Retry student",
+      "choose": "Select eligible ({count})",
+      "reset": "Clear filters",
+      "emptyClass": "No students on this date",
+      "retryVisible": "Retry visible ({count})"
+    },
+    "action": {
+      "cancelCheckIn": "Cancel check-in",
+      "checkIn": "Check in",
+      "correct": "Correct",
+      "makeUp": "Record missed check-in",
+      "viewArchive": "View archive",
+      "viewHistory": "Activity history",
+      "viewLeave": "View leave",
+      "viewMonth": "View month"
+    },
+    "actions": "Actions",
+    "archived": "Archive locked",
+    "attendance": "Attendance status",
+    "batchCheckIn": "Check in selected ({count})",
+    "batchDetails": "Results by student",
+    "batchResult": "Checked in {successful} students. Failed for {failed}.",
+    "checkedIn": "Checked in",
+    "empty": "No matching students",
+    "forbidden": "You do not have access to this attendance roster",
+    "loadError": "Could not load the roster",
+    "loading": "Loading roster",
+    "metric": {
+      "expected": "Expected",
+      "leave": "On leave",
+      "pending": "Pending",
+      "present": "Present",
+      "unprocessedAbsence": "Unresolved absences"
+    },
+    "note": "Note",
+    "openDate": "View attendance",
+    "pendingLeave": "Leave request pending",
+    "retry": "Retry",
+    "retryFailed": "Retry failed check-ins",
+    "selectAll": "Select all students eligible for check-in",
+    "selectStudent": "Select student {name}",
+    "student": "Student",
+    "title": "Daily attendance roster"
+  },
+  "dayStatus": {
+    "leave": "On leave",
+    "nonAttendance": "Non-attendance day",
+    "notEnrolled": "Not enrolled",
+    "notStarted": "Not started",
+    "pending": "Pending check-in",
+    "present": "Present",
+    "suspension": "Leave of absence",
+    "unprocessedAbsence": "Unresolved absence"
+  },
+  "historicalStatus": "Previous record: {status}",
+  "studentMonth": {
+    "action": {
+      "correct": "Correct attendance",
+      "viewHistory": "View activity history",
+      "viewLeave": "View leave record",
+      "checkIn": "Check in",
+      "cancelCheckIn": "Cancel check-in",
+      "makeUp": "Record missed check-in"
+    },
+    "calendar": "Student attendance calendar",
+    "empty": "No attendance records for this month",
+    "forbidden": "You do not have access to this student’s attendance",
+    "loadError": "Could not load attendance",
+    "loading": "Loading attendance",
+    "note": "Note",
+    "pickMonth": "Attendance month",
+    "recognition": "Recorded by",
+    "retry": "Retry",
+    "summary": {
+      "attendanceRate": "Attendance rate",
+      "expectedDays": "Expected days",
+      "leaveDays": "Days on leave",
+      "pendingDays": "Pending days",
+      "presentDays": "Days present",
+      "unprocessedAbsenceDays": "Unresolved absences"
+    },
+    "title": "Monthly attendance",
+    "unavailable": "Not applicable",
+    "weekday": {
+      "fri": "Fri",
+      "mon": "Mon",
+      "sat": "Sat",
+      "sun": "Sun",
+      "thu": "Thu",
+      "tue": "Tue",
+      "wed": "Wed"
+    }
+  },
+  "page": {
+    "title": "Daily attendance",
+    "menu": "Student attendance",
+    "pickClazz": "Select a class",
+    "pickDate": "Attendance date",
+    "searchStudent": "Search student name",
+    "allStatuses": "All statuses",
+    "refresh": "Refresh",
+    "closedClazz": "Closed",
+    "forbidden": "You do not have access to this attendance scope",
+    "scopeFailed": "Could not load attendance scope. Please retry.",
+    "selectWorkspace": "Select a workspace first",
+    "invalidLocation": "This location is invalid or outside your campus. Select a class and date.",
+    "noClazz": "No accessible classes in this campus",
+    "actionUnavailable": "Your permissions, the date or current status do not allow this action. Refresh to confirm.",
+    "saveFailed": "Could not save attendance. Please retry.",
+    "batchFailed": "Batch check-in did not complete. Refresh and verify before retrying.",
+    "batchLimit": "Select no more than {count} students per batch"
+  },
+  "change": {
+    "action": {
+      "SIGN_IN": "Check in",
+      "CANCEL": "Cancel check-in",
+      "SUPPLEMENT": "Record missed attendance",
+      "CORRECT": "Correct attendance"
+    },
+    "remark": "Attendance note",
+    "reason": "Reason",
+    "submit": "Confirm"
+  },
+  "history": {
+    "title": "Attendance activity",
+    "failed": "Could not load activity",
+    "empty": "No activity on this date",
+    "cleared": "No final recognition",
+    "previousRemark": "Previous note",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "calendar": {
+    "WORKING": "Working day",
+    "HOLIDAY": "Holiday",
+    "ADJUSTED_WORKDAY": "Adjusted working day",
+    "CAMPUS_WORKDAY": "Campus attendance day",
+    "CAMPUS_HOLIDAY": "Campus holiday"
+  },
+  "leave": {
+    "title": "Leave management",
+    "description": "Review guardian leave requests and register leaves on behalf of staff.",
+    "reload": "Refresh",
+    "forbidden": "You do not have access to leave records",
+    "scopeFailed": "Could not load leave scope. Please retry.",
+    "selectWorkspace": "Select a workspace first",
+    "tabs": {
+      "applications": "Leave requests",
+      "records": "Leave records"
+    },
+    "searchStudent": "Search student",
+    "filterStatus": "Status",
+    "filterType": "Leave type",
+    "allStatuses": "All statuses",
+    "allTypes": "All types",
+    "dateRange": "Date range",
+    "startDate": "From",
+    "endDate": "To",
+    "reset": "Reset",
+    "loadFailed": "Could not load leave data",
+    "empty": "No matching records",
+    "noCampus": "No accessible attendance campus for this account",
+    "total": "{total} records",
+    "columns": {
+      "student": "Student",
+      "range": "Period",
+      "type": "Type",
+      "reason": "Reason",
+      "status": "Status",
+      "source": "Source",
+      "appliedAt": "Submitted",
+      "decidedAt": "Decided",
+      "coveredDates": "Covered dates",
+      "actions": "Actions"
+    },
+    "applicationStatus": {
+      "PENDING_REVIEW": "Pending review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "recordStatus": {
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "SPLIT": "Split",
+      "VOIDED": "Voided"
+    },
+    "source": {
+      "APPLICATION": "From request",
+      "DIRECT": "Direct"
+    },
+    "type": {
+      "SICK_LEAVE": "Sick leave",
+      "PERSONAL_LEAVE": "Personal leave",
+      "SUSPENSION": "Suspension"
+    },
+    "applicationTitle": "Leave request",
+    "recordTitle": "Leave record",
+    "detail": {
+      "application": "Open details",
+      "record": "Open details",
+      "student": "Student",
+      "studentId": "Student ID",
+      "range": "Period",
+      "type": "Type",
+      "reason": "Reason",
+      "status": "Status",
+      "appliedAt": "Submitted",
+      "decidedAt": "Decided",
+      "decidedBy": "Decided by",
+      "decisionReason": "Decision note",
+      "coveredDates": "Covered dates",
+      "source": "Source",
+      "sourceApplication": "Source request",
+      "parentRecord": "Parent record",
+      "endedOn": "Ended on",
+      "version": "Version",
+      "history": "Handling history",
+      "historyEmpty": "No handling history",
+      "handledAt": "Handled at",
+      "approve": "Approve",
+      "reject": "Reject",
+      "close": "Close",
+      "loadFailed": "Could not load details",
+      "decidable": "This request is pending and can be approved or rejected.",
+      "decided": "This request has been decided.",
+      "maintainPending": "Adjust, end, split and void actions arrive in a later batch."
+    },
+    "approve": {
+      "title": "Approve leave request",
+      "body": "Approving marks each attendance day in the period as on leave and creates an effective leave record.",
+      "scope": "Confirm the student and period before submitting.",
+      "warning": "If any day is already present or covered by another leave, the whole request is rejected. Nothing is partially applied.",
+      "confirm": "Approve",
+      "success": "Request approved"
+    },
+    "reject": {
+      "title": "Reject leave request",
+      "reason": "Rejection reason",
+      "reasonHint": "Required. Shown in the decision note.",
+      "confirm": "Reject",
+      "success": "Request rejected"
+    },
+    "register": {
+      "title": "Register leave",
+      "open": "Register leave",
+      "student": "Student",
+      "studentHint": "Search name or ID. Only students in the current campus can be selected.",
+      "studentEmpty": "No matching student",
+      "type": "Leave type",
+      "range": "Period",
+      "rangeHint": "Multi-day allowed. Only attendance days in the period are covered.",
+      "reason": "Reason",
+      "reasonHint": "Required. Recorded in the audit trail.",
+      "submit": "Register",
+      "success": "Leave registered",
+      "noStudents": "The campus roster is empty; nothing to register",
+      "noPermission": "You cannot register leave (attendance:leave:manage required)",
+      "issue": {
+        "studentRequired": "Select a student",
+        "typeRequired": "Select a leave type",
+        "fromDate": "Select a start date",
+        "toDate": "Select an end date",
+        "reasonRequired": "Enter a reason",
+        "dateRange": "The end date cannot be before the start date"
+      }
+    },
+    "conflict": {
+      "title": "Leave conflicts",
+      "intro": "The following dates or months block this action. Nothing is partially applied; fix them and submit again.",
+      "reason": {
+        "alreadyPresent": "Already present on this day; handle attendance first",
+        "noAttendanceDay": "No attendance day in the period",
+        "onLeave": "Already covered by another leave",
+        "outsideMembership": "The period is outside this campus enrollment",
+        "studentNotFound": "Student not found in this campus",
+        "unknown": "Leave evidence changed; refresh and verify again"
+      }
+    },
+    "submitFailed": "Could not submit. Please retry.",
+    "staleVersion": "The data was changed by another request. Refresh and retry.",
+    "studentFallback": "ID {id}",
+    "rosterFailed": "Some student names could not be loaded; IDs are shown instead",
+    "openDay": "View attendance",
+    "decideNoPermission": "You cannot decide leave requests (attendance:leave:decide required)",
+    "recordMissing": "Leave record not found in this campus",
+    "notFound": "Leave request not found in this campus",
+    "filterStudent": "Student",
+    "allStudents": "All students",
+    "studentFilterHint": "Pick a student to combine with status and date filters"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "menu": "Student Billing",
+  "charge": "Collect Payment",
+  "batch": "Batch Collection",
+  "students": "Student Billing Profiles",
+  "deposits": "Deposits",
+  "monthly": "Monthly Fees",
+  "records": "Billing Records",
+  "settings": "Billing Settings"
+}

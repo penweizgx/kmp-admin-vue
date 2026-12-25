@@ -1,0 +1,211 @@
+/* ============================================================================
+ * KMP UI 2.0 — Direction A (专业清晰流) Global Design Tokens & Primitives
+ * Bridges --kmp-* tokens and Vben semantic HSL variables for dual-track V1/V2
+ * ============================================================================ */
+
+:root,
+.light,
+.light[data-theme='default'],
+.light[data-theme='custom'] {
+  /* Vben semantic HSL bridge — Direction A Light */
+  --background: 0 0% 100%;
+  --background-deep: 0 0% 100%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --sidebar: 210 29% 97%;
+  --sidebar-deep: 210 29% 97%;
+  --menu: var(--sidebar);
+  --header: 0 0% 100%;
+  --border: 220 13% 91%;
+  --primary: 243 75% 59%;
+  --foreground: 221 39% 11%;
+  --muted-foreground: 220 9% 46%;
+  --kmp-font-sans:
+    -apple-system, blinkmacsystemfont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Inter', 'Helvetica Neue', arial, sans-serif;
+  --font-family: var(--kmp-font-sans);
+  --kmp-font-mono:
+    ui-monospace, sfmono-regular, 'SF Mono', menlo, monaco, consolas, monospace;
+
+  /* Layout metrics */
+  --kmp-sidebar-w: 232px;
+  --kmp-topbar-h: 48px;
+  --kmp-row-h: 48px;
+  --kmp-drawer-w: 520px;
+
+  /* Light 3-tier surfaces */
+  --kmp-bg-sidebar: #f6f8fa;
+  --kmp-bg-canvas: #fff;
+  --kmp-bg-elevated: #fff;
+  --kmp-bg-subtle: #f8fafc;
+  --kmp-bg-hover: #f3f5f8;
+  --kmp-bg-active-row: #f5f7ff;
+
+  /* Borders */
+  --kmp-border: #e5e7eb;
+  --kmp-border-hairline: var(--kmp-border);
+  --kmp-border-subtle: #eef0f3;
+  --kmp-border-strong: #d1d5db;
+
+  /* Text */
+  --kmp-text-primary: #111827;
+  --kmp-text-secondary: #4b5563;
+  --kmp-text-muted: #6b7280;
+
+  /* Brand Primary: Calm Indigo */
+  --kmp-primary: #4f46e5;
+  --kmp-primary-hover: #4338ca;
+  --kmp-primary-soft: rgb(79 70 229 / 8.5%);
+  --kmp-primary-soft-strong: rgb(79 70 229 / 14%);
+  --kmp-primary-text: #4338ca;
+
+  /* Semantic Status Dot Pills (low saturation) */
+  --kmp-status-success-dot: #10b981;
+  --kmp-status-success-bg: rgb(16 185 129 / 10%);
+  --kmp-status-success-fg: #047857;
+  --kmp-status-info-dot: #4f46e5;
+  --kmp-status-info-bg: rgb(79 70 229 / 10%);
+  --kmp-status-info-fg: #4338ca;
+  --kmp-status-warning-dot: #f59e0b;
+  --kmp-status-warning-bg: rgb(245 158 11 / 12%);
+  --kmp-status-warning-fg: #b45309;
+  --kmp-status-danger-dot: #ef4444;
+  --kmp-status-danger-bg: rgb(239 68 68 / 10%);
+  --kmp-status-danger-fg: #b91c1c;
+  --kmp-status-neutral-dot: #9ca3af;
+  --kmp-status-neutral-bg: rgb(107 114 128 / 10%);
+  --kmp-status-neutral-fg: #4b5563;
+  --kmp-shimmer-a: #f1f5f9;
+  --kmp-shimmer-b: #e2e8f0;
+}
+
+/* 3-Tier Refined Dark Theme: #0B0D12 (sidebar) / #0F1219 (canvas) / #161B26 (elevated) */
+.dark,
+html.dark,
+.dark[data-theme='default'],
+.dark[data-theme='custom'] {
+  /* Vben semantic HSL bridge — Direction A 3-tier Dark */
+  --background: 222 25% 8%;
+  --background-deep: 222 25% 8%;
+  --card: 221 27% 12%;
+  --popover: 221 27% 12%;
+  --sidebar: 223 24% 6%;
+  --sidebar-deep: 223 24% 6%;
+  --header: 222 25% 8%;
+  --border: 220 18% 17%;
+  --primary: 239 84% 67%;
+  --foreground: 220 14% 96%;
+  --muted-foreground: 218 11% 65%;
+  --kmp-bg-sidebar: #0b0d12;
+  --kmp-bg-canvas: #0f1219;
+  --kmp-bg-elevated: #161b26;
+  --kmp-bg-subtle: #131823;
+  --kmp-bg-hover: #1a202e;
+  --kmp-bg-active-row: rgb(99 102 241 / 12%);
+  --kmp-border: rgb(255 255 255 / 8%);
+  --kmp-border-subtle: rgb(255 255 255 / 5.5%);
+  --kmp-border-strong: rgb(255 255 255 / 15%);
+  --kmp-text-primary: #f3f4f6;
+  --kmp-text-secondary: #9ca3af;
+  --kmp-text-muted: #6b7280;
+  --kmp-primary: #6366f1;
+  --kmp-primary-hover: #818cf8;
+  --kmp-primary-soft: rgb(99 102 241 / 16%);
+  --kmp-primary-soft-strong: rgb(99 102 241 / 24%);
+  --kmp-primary-text: #a5b4fc;
+  --kmp-status-success-dot: #10b981;
+  --kmp-status-success-bg: rgb(16 185 129 / 14%);
+  --kmp-status-success-fg: #34d399;
+  --kmp-status-info-dot: #818cf8;
+  --kmp-status-info-bg: rgb(99 102 241 / 18%);
+  --kmp-status-info-fg: #a5b4fc;
+  --kmp-status-warning-dot: #f59e0b;
+  --kmp-status-warning-bg: rgb(245 158 11 / 15%);
+  --kmp-status-warning-fg: #fbbf24;
+  --kmp-status-danger-dot: #ef4444;
+  --kmp-status-danger-bg: rgb(239 68 68 / 15%);
+  --kmp-status-danger-fg: #f87171;
+  --kmp-status-neutral-dot: #9ca3af;
+  --kmp-status-neutral-bg: rgb(156 163 175 / 14%);
+  --kmp-status-neutral-fg: #9ca3af;
+  --kmp-shimmer-a: #161b26;
+  --kmp-shimmer-b: #1f2636;
+}
+
+html,
+body {
+  font-family: var(--kmp-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizelegibility;
+}
+
+@layer components {
+  .kmp-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kmp-focus-ring:focus-visible {
+    outline: 2px solid var(--kmp-primary);
+    outline-offset: 2px;
+  }
+
+  /* Compact 48px row height table override for antdv-next Table */
+  .kmp-table .ant-table {
+    font-size: 13.5px;
+    color: var(--kmp-text-primary);
+    background: var(--kmp-bg-canvas);
+  }
+
+  .kmp-table .ant-table-container {
+    overflow: hidden;
+    border: 1px solid var(--kmp-border);
+    border-radius: 8px;
+  }
+
+  .kmp-table .ant-table-thead > tr > th {
+    height: 38px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--kmp-text-muted);
+    letter-spacing: 0.01em;
+    background: var(--kmp-bg-subtle);
+    border-bottom: 1px solid var(--kmp-border);
+  }
+
+  .kmp-table .ant-table-thead > tr > th::before {
+    display: none !important;
+  }
+
+  .kmp-table .ant-table-tbody > tr {
+    height: var(--kmp-row-h);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .kmp-table .ant-table-tbody > tr > td {
+    height: var(--kmp-row-h);
+    padding: 0 14px;
+    line-height: 1.35;
+    vertical-align: middle;
+    color: var(--kmp-text-primary);
+    border-bottom: 1px solid var(--kmp-border-subtle);
+  }
+
+  .kmp-table .ant-table-tbody > tr:last-child > td {
+    border-bottom: none;
+  }
+
+  .kmp-table .ant-table-tbody > tr:hover > td {
+    background: var(--kmp-bg-hover) !important;
+  }
+
+  .kmp-table .ant-table-tbody > tr.kmp-row-selected > td {
+    background: var(--kmp-bg-active-row) !important;
+  }
+
+  .kmp-table .ant-table-pagination.ant-pagination {
+    margin: 14px 0 0;
+  }
+}

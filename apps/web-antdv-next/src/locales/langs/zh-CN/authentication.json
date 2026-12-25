@@ -1,0 +1,15 @@
+{
+  "noWorkspace": "该账号还进不了任何租户",
+  "noWorkspaceDesc": "登录本身是成功的，但这个账号还没有被任何租户的管理员关联成员工。请联系管理员把你的账号加入组织后再试。",
+  "relogin": "返回登录",
+  "selectTenant": "选择机构",
+  "selectTenantSubtitle": "请选择要进入的机构。进入后可从右上角头像菜单切换机构。",
+  "switchTenant": "切换租户",
+  "passwordLengthTip": "口令长度需为 6~16 个字符",
+  "passwordSpaceTip": "口令不能包含空格",
+  "demoBadge": "演示环境",
+  "demoBannerTitle": "当前为在线演示环境",
+  "demoLoginTitle": "演示环境快捷登录",
+  "demoLoginHint": "点击角色直接登录体验演示数据",
+  "demoLoginHintWithTenant": "点击角色直接登录 · {tenantName}"
+}

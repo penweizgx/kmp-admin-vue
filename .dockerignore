@@ -1,0 +1,12 @@
+.git
+.github
+.turbo
+.idea
+.vscode
+node_modules
+**/node_modules
+**/dist
+output
+*.log
+.env.local
+.env.*.local

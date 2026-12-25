@@ -1,0 +1,16 @@
+{
+  "viewStudent": "View student record",
+  "returnAdmission": "Back to admissions",
+  "openStudentList": "Student list",
+  "returnStudentList": "Back to student list",
+  "returnWorkspace": "Back to workspace",
+  "stay": "Continue editing",
+  "discardAndLeave": "Discard and leave",
+  "busy": "Complete the current action before leaving.",
+  "resumeFailed": "Could not restore the admission record. Retry or return to the list.",
+  "abandon": "Stop restoring",
+  "recordChanged": "The admission record has changed. Select a record again.",
+  "outsidePage": "The original record is outside this page.",
+  "pageChanged": "The original page is unavailable. Showing the last page.",
+  "scopeChanged": "Access to the original campus has changed. The task was closed."
+}

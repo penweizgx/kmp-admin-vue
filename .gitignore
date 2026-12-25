@@ -1,0 +1,93 @@
+# 依赖
+node_modules
+.pnpm-store
+
+# 构建产物
+dist
+dist-ssr
+dist.zip
+dist.tar
+dist.war
+*-dist.zip
+*-dist.tar
+*-dist.war
+.output
+.nitro
+dev-dist
+coverage
+*.tsbuildinfo
+
+# 缓存
+.cache
+.turbo
+.temp
+.stylelintcache
+.eslintcache
+
+# 本地环境变量与其他包管理器锁文件
+*.local
+.env.local
+.env.*.local
+yarn.lock
+package-lock.json
+
+# Mock 服务本地数据
+**/backend-mock/data
+
+# 日志
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# vite 临时配置文件
+vite.config.mts.*
+vite.config.mjs.*
+vite.config.js.*
+vite.config.ts.*
+
+# 编辑器与系统文件
+.DS_Store
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.history
+.cursor
+.VSCodeCounter
+
+# AI 工具目录
+.agent
+.agents
+.claude
+.codex
+.atomcode
+skills-lock.json
+datalog
+.playwright-mcp
+.omx
+
+### 本地 AI 编码工具（个人配置与索引，不入库） ###
+.codegraph/
+.gemini/
+.mcp.json
+GEMINI.md
+opencode.jsonc
+
+# 考勤验收的本地夹具与浏览器证据
+/output/playwright/attendance/
+/scripts/attendance/*.fixture.local.json
+
+# 本地浏览器自动化与 Python 缓存
+.playwright-cli/
+**/__pycache__/
+
+# Python 与 Shell 脚本不纳入版本控制
+*.py
+*.sh
+
+# 前端本地脚本目录
+/scripts/

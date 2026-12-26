@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  DOMAIN_TENANT_MAP,
   isPlatformRequest,
   PLATFORM_PATH_PREFIXES,
+  resolveDomainTenantId,
+  resolveEffectiveTenantId,
   shouldAttachTenantHeader,
   shouldFetchPlatformScope,
 } from './tenant';
@@ -224,5 +227,33 @@ describe('shouldFetchPlatformScope（是否补发平台口径请求）', () => {
   it('非平台管理员：没有平台层码，任何上下文都不补', () => {
     expect(shouldFetchPlatformScope(false, '1000001')).toBe(false);
     expect(shouldFetchPlatformScope(false, null)).toBe(false);
+  });
+});
+
+describe('resolveDomainTenantId 与 resolveEffectiveTenantId（子域名租户绑定）', () => {
+  it('识别 td0001~td0003 子域名并返回对应租户 ID', () => {
+    expect(DOMAIN_TENANT_MAP['td0001.doixiao.com']).toBe('1000001');
+    expect(resolveDomainTenantId('td0001.doixiao.com')).toBe('1000001');
+    expect(resolveDomainTenantId('TD0002.DOIXIAO.COM')).toBe('1000002');
+    expect(resolveDomainTenantId('td0003.doixiao.com:443')).toBe('1000003');
+  });
+
+  it('未识别域名返回 null 并回退到页面选中租户', () => {
+    expect(resolveDomainTenantId('demo.doixiao.com')).toBeNull();
+    expect(resolveDomainTenantId('localhost')).toBeNull();
+    expect(resolveDomainTenantId('')).toBeNull();
+    expect(resolveEffectiveTenantId('1000002', 'demo.doixiao.com')).toBe(
+      '1000002',
+    );
+    expect(resolveEffectiveTenantId(null, 'demo.doixiao.com')).toBeNull();
+  });
+
+  it('已识别域名强制覆盖页面选中租户', () => {
+    expect(resolveEffectiveTenantId('1000003', 'td0001.doixiao.com')).toBe(
+      '1000001',
+    );
+    expect(resolveEffectiveTenantId(null, 'td0002.doixiao.com')).toBe(
+      '1000002',
+    );
   });
 });

@@ -28,7 +28,10 @@ import { useAuthStore } from '#/store';
 import { needsCampus, useCampusStore } from '#/store/campus';
 
 import { refreshTokenApi } from './core';
-import { shouldAttachTenantHeader } from './tenant';
+import {
+  resolveEffectiveTenantId,
+  shouldAttachTenantHeader,
+} from './tenant';
 import {
   ErrorCode,
   isRefreshableAuthError,
@@ -104,14 +107,17 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // 个别请求（如平台层 /identity/me）可用 `skipTenantHeader` 显式跳过。
       // 它是业务私有字段，`@vben/request` 的 config 类型不认识，只能断言读取。
       const { skipTenantHeader } = config as TenantScopeConfig;
+      const effectiveTenantId = resolveEffectiveTenantId(
+        accessStore.currentTenantId,
+      );
       if (
         shouldAttachTenantHeader({
-          currentTenantId: accessStore.currentTenantId,
+          currentTenantId: effectiveTenantId,
           skipTenantHeader,
           url: config.url,
         })
       ) {
-        config.headers['X-Tenant-Id'] = accessStore.currentTenantId;
+        config.headers['X-Tenant-Id'] = effectiveTenantId;
         if (needsCampus(config.url)) {
           const id = useCampusStore().campusId;
           if (

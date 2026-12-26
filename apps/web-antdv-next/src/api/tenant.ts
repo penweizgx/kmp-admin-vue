@@ -113,6 +113,41 @@ export function shouldAttachTenantHeader(options: {
  * 没有租户上下文时主请求本身就是平台口径（直接复用，省一次往返）；
  * 非平台管理员没有平台层码，不必补。
  */
+/**
+ * 固定子域名到租户 ID 的映射表（与平台库 `p_tenant` 保持一致）。
+ *
+ * 命中的子域名在请求拦截器与登录入口中会强制锁定对应租户；
+ * 未命中的域名（如 `demo.doixiao.com`、`localhost`）继续走原有页面控制逻辑。
+ */
+export const DOMAIN_TENANT_MAP: Readonly<Record<string, string>> = {
+  'td0001.doixiao.com': '1000001',
+  'td0002.doixiao.com': '1000002',
+  'td0003.doixiao.com': '1000003',
+};
+
+/**
+ * 按主机名解析域名绑定的固定租户 ID；未识别时返回 `null`。
+ */
+export function resolveDomainTenantId(
+  hostname: string | undefined = globalThis.location?.hostname,
+): null | string {
+  if (!hostname) {
+    return null;
+  }
+  const normalized = hostname.trim().toLowerCase().split(':', 1)[0] ?? '';
+  return DOMAIN_TENANT_MAP[normalized] ?? null;
+}
+
+/**
+ * 计算本次请求实际生效的租户 ID：域名识别到固定租户时强制优先，否则回退到页面选中租户。
+ */
+export function resolveEffectiveTenantId(
+  currentTenantId?: null | string,
+  hostname?: string,
+): null | string {
+  return resolveDomainTenantId(hostname) ?? currentTenantId ?? null;
+}
+
 export function shouldFetchPlatformScope(
   platformAdmin: boolean,
   currentTenantId: null | string,

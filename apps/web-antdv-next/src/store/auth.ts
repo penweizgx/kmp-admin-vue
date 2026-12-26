@@ -24,7 +24,10 @@ import {
   loginApi,
   logoutApi,
 } from '#/api';
-import { shouldFetchPlatformScope } from '#/api/tenant';
+import {
+  resolveDomainTenantId,
+  shouldFetchPlatformScope,
+} from '#/api/tenant';
 import { $t } from '#/locales';
 import { SELECT_TENANT_PATH } from '#/router/routes/core';
 import { PLATFORM_TENANT_LIST_PATH } from '#/router/routes/modules/platform';
@@ -167,6 +170,27 @@ export const useAuthStore = defineStore('auth', () => {
       const platformAdmin = result.platformAdmin === true;
       accessStore.setPlatformAdmin(platformAdmin);
       const [onlyWorkspace] = workspaces;
+      const domainTenantId = resolveDomainTenantId();
+
+      // 域名锁定租户：当前域名已识别到固定租户且账号有权限进入时，跳过选租户页直接进入
+      if (
+        domainTenantId &&
+        workspaces.some((item) => item.tenantId === domainTenantId)
+      ) {
+        accessStore.setCurrentTenantId(domainTenantId);
+        accessStore.setIsAccessChecked(false);
+        const userInfo = await loadAccountInfo();
+        if (onSuccess) {
+          await onSuccess();
+        } else {
+          const target =
+            currentRedirect() ||
+            userInfo.homePath ||
+            preferences.app.defaultHomePath;
+          await router.replace(target);
+        }
+        return { userInfo };
+      }
 
       // 多个租户：先让用户选，选完再拉身份与权限
       if (workspaces.length > 1) {

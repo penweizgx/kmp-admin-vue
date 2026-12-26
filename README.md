@@ -1,5 +1,7 @@
 # KMP Admin — 多校区幼儿园与教育集团管理后台前端
 
+**简体中文** | [English](./README.en.md)
+
 基于 **Vue 3 + TypeScript + Ant Design Vue（antdv-next）+ Vben Admin 5** 构建的现代化教务与运营管理后台，配套 [kmp3](https://github.com/penweizgx/kmp3) 多租户后端服务使用。
 
 > **在线体验与文档**

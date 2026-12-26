@@ -21,11 +21,7 @@ export function normalizeDemoConfig(
 
   return {
     accounts,
-    badge: raw.badge?.trim() || null,
     enabled: true,
-    notice: raw.notice?.trim() || null,
-    tenantName: raw.tenantName?.trim() || null,
-    title: raw.title?.trim() || null,
   };
 }
 

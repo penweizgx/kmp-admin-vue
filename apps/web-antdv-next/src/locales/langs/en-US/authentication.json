@@ -9,6 +9,7 @@
   "passwordSpaceTip": "Password must not contain spaces",
   "demoBadge": "Demo",
   "demoBannerTitle": "Online Demo Environment",
+  "demoBannerNotice": "This environment is for feature preview only. Demo data may be reset periodically—please do not enter real personal or sensitive business data.",
   "demoLoginTitle": "Demo Quick Login",
   "demoLoginHint": "Click a role to sign in directly",
   "demoLoginHintWithTenant": "Click a role to sign in · {tenantName}"

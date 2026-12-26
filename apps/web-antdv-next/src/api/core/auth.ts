@@ -110,23 +110,20 @@ export namespace AuthApi {
     scope?: null | string;
   }
 
-  /** `GET /api/auth/demo-config` 响应载荷 */
+  /** 租户演示配置（当且仅当该租户为演示类型时由 `GET /api/auth/tenant-config` 返回） */
   export interface DemoConfig {
     accounts: DemoAccount[];
-    badge?: null | string;
     enabled: boolean;
-    notice?: null | string;
-    tenantName?: null | string;
-    title?: null | string;
   }
 
   /** `GET /api/auth/tenant-config` 响应载荷（按域名提取 `X-Tenant-Id` 获取） */
   export interface TenantConfig {
     branding?: null | Record<string, unknown>;
     defaultLocale?: null | string;
+    demo?: DemoConfig | null;
     logoUrl?: null | string;
-    tenantId: string;
-    tenantName: string;
+    tenantId?: null | string;
+    tenantName?: null | string;
     welcomeSubtitle?: null | string;
     welcomeTitle?: null | string;
   }
@@ -154,34 +151,18 @@ interface RawResponse<T> {
 }
 
 /**
- * 获取演示环境公开配置（公开、平台级、不带 `X-Tenant-Id`）
+ * 获取当前域名对应租户的公开配置（公开、不带令牌；存在域名租户时携带 `X-Tenant-Id`）
  *
- * 走 `baseRequestClient`（无错误弹窗拦截器）：旧后端未实现或网络异常时由调用方静默降级，
- * 不干扰正常登录流程。
- */
-export async function getDemoConfigApi(): Promise<AuthApi.DemoConfig> {
-  const response =
-    await baseRequestClient.get<RawResponse<ApiResponse<AuthApi.DemoConfig>>>(
-      '/auth/demo-config',
-    );
-  return unwrap(response.data);
-}
-
-/**
- * 获取当前域名对应租户的公开配置（公开、携带 `X-Tenant-Id`、不带令牌）
- *
- * 走 `baseRequestClient`（无错误弹窗拦截器）：获取不到、租户不存在或网络异常时
- * 由调用方静默降级为默认展示，不阻断正常登录流程。
+ * 一次请求同时返回租户品牌/默认语言以及（若当前为演示租户）演示账号配置；
+ * 走 `baseRequestClient`（无错误弹窗拦截器），获取不到或网络异常时由调用方静默降级。
  */
 export async function getTenantConfigApi(
-  tenantId: string,
+  tenantId?: null | string,
 ): Promise<AuthApi.TenantConfig | null> {
   const response = await baseRequestClient.get<
     RawResponse<ApiResponse<AuthApi.TenantConfig | null>>
   >('/auth/tenant-config', {
-    headers: {
-      'X-Tenant-Id': tenantId,
-    },
+    headers: tenantId ? { 'X-Tenant-Id': tenantId } : undefined,
   });
   return unwrap(response.data);
 }

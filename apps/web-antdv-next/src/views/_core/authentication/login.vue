@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui';
 
-import type { DemoAccount, DemoConfig } from './demo-accounts';
+import type { DemoAccount } from './demo-accounts';
 import type { TenantConfig } from './tenant-config';
 
 import { computed, onMounted, ref } from 'vue';
@@ -11,18 +11,15 @@ import { $t, loadLocaleMessages } from '@vben/locales';
 import { preferences, updatePreferences } from '@vben/preferences';
 import { useAccessStore } from '@vben/stores';
 
-import { getDemoConfigApi, getTenantConfigApi } from '#/api/core/auth';
+import { getTenantConfigApi } from '#/api/core/auth';
 import { resolveDomainTenantId } from '#/api/tenant';
 import { useAuthStore } from '#/store';
 
-import {
-  buildDemoLoginCredentials,
-  normalizeDemoConfig,
-} from './demo-accounts';
+import { buildDemoLoginCredentials } from './demo-accounts';
 import {
   getTenantBadgeInitial,
   normalizeTenantConfig,
-  resolveSupportedTenantLocale,
+  resolveLoginPageLocale,
 } from './tenant-config';
 
 defineOptions({ name: 'Login' });
@@ -30,11 +27,12 @@ defineOptions({ name: 'Login' });
 const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
-const demoConfig = ref<DemoConfig | null>(null);
 const tenantConfig = ref<null | TenantConfig>(null);
 const activeDemoPhone = ref<null | string>(null);
 
-// 仅在后端开启演示模式且非“登录过期重新认证弹窗”场景下展示演示标识与快捷账号
+const demoConfig = computed(() => tenantConfig.value?.demo ?? null);
+
+// 仅在当前租户为演示类型且非“登录过期重新认证弹窗”场景下展示演示标识与快捷账号
 const showDemoBanner = computed(
   () => Boolean(demoConfig.value?.enabled) && !accessStore.loginExpired,
 );
@@ -51,15 +49,15 @@ const tenantBadgeInitial = computed(() =>
   getTenantBadgeInitial(tenantConfig.value?.tenantName ?? ''),
 );
 
-async function loadDemoConfig() {
-  if (accessStore.loginExpired) {
-    return;
-  }
-  try {
-    const raw = await getDemoConfigApi();
-    demoConfig.value = normalizeDemoConfig(raw);
-  } catch {
-    demoConfig.value = null;
+async function applyLoginLocale(rawLocale?: null | string) {
+  const targetLocale = resolveLoginPageLocale(rawLocale);
+  if (preferences.app.locale !== targetLocale) {
+    updatePreferences({
+      app: {
+        locale: targetLocale,
+      },
+    });
+    await loadLocaleMessages(targetLocale);
   }
 }
 
@@ -68,27 +66,14 @@ async function loadTenantConfig() {
     return;
   }
   const domainTenantId = resolveDomainTenantId();
-  if (!domainTenantId) {
-    return;
-  }
   try {
     const raw = await getTenantConfigApi(domainTenantId);
     const normalized = normalizeTenantConfig(raw);
     tenantConfig.value = normalized;
-
-    const targetLocale = resolveSupportedTenantLocale(
-      normalized?.defaultLocale,
-    );
-    if (targetLocale && preferences.app.locale !== targetLocale) {
-      updatePreferences({
-        app: {
-          locale: targetLocale,
-        },
-      });
-      await loadLocaleMessages(targetLocale);
-    }
+    await applyLoginLocale(normalized?.defaultLocale);
   } catch {
     tenantConfig.value = null;
+    await applyLoginLocale(null);
   }
 }
 
@@ -108,7 +93,6 @@ async function handleDemoLogin(account: DemoAccount) {
 
 onMounted(() => {
   void loadTenantConfig();
-  void loadDemoConfig();
 });
 
 /**
@@ -175,7 +159,7 @@ const formSchema = computed((): VbenFormSchema[] => {
         >
           <img
             v-if="tenantConfig?.logoUrl"
-            :alt="tenantConfig.tenantName"
+            :alt="tenantConfig.tenantName ?? ''"
             :src="tenantConfig.logoUrl"
             class="size-7 shrink-0 rounded-full object-cover"
           />
@@ -204,7 +188,7 @@ const formSchema = computed((): VbenFormSchema[] => {
             v-if="showDemoBanner"
             class="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300"
           >
-            {{ demoConfig?.badge || $t('authentication.demoBadge') }}
+            {{ $t('authentication.demoBadge') }}
           </span>
         </div>
 
@@ -220,10 +204,10 @@ const formSchema = computed((): VbenFormSchema[] => {
           role="alert"
         >
           <div class="font-semibold">
-            {{ demoConfig?.title || $t('authentication.demoBannerTitle') }}
+            {{ $t('authentication.demoBannerTitle') }}
           </div>
-          <p v-if="demoConfig?.notice" class="mt-1 opacity-90">
-            {{ demoConfig.notice }}
+          <p class="mt-1 opacity-90">
+            {{ $t('authentication.demoBannerNotice') }}
           </p>
         </div>
       </div>
@@ -243,9 +227,9 @@ const formSchema = computed((): VbenFormSchema[] => {
 
         <p class="mt-1.5 mb-3 text-center text-xs text-muted-foreground">
           {{
-            demoConfig?.tenantName
+            tenantConfig?.tenantName
               ? $t('authentication.demoLoginHintWithTenant', {
-                  tenantName: demoConfig.tenantName,
+                  tenantName: tenantConfig.tenantName,
                 })
               : $t('authentication.demoLoginHint')
           }}

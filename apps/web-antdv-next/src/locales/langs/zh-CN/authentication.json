@@ -9,6 +9,7 @@
   "passwordSpaceTip": "口令不能包含空格",
   "demoBadge": "演示环境",
   "demoBannerTitle": "当前为在线演示环境",
+  "demoBannerNotice": "本环境仅供功能体验，演示数据可能定期重置，请勿录入真实个人信息或敏感业务数据。",
   "demoLoginTitle": "演示环境快捷登录",
   "demoLoginHint": "点击角色直接登录体验演示数据",
   "demoLoginHintWithTenant": "点击角色直接登录 · {tenantName}"

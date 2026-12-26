@@ -2,30 +2,40 @@ import type { SupportedLanguagesType } from '@vben/locales';
 
 import type { AuthApi } from '#/api/core/auth';
 
+import { normalizeDemoConfig } from './demo-accounts';
+
 export type TenantConfig = AuthApi.TenantConfig;
 
 /**
  * 规整后端返回的租户公开配置：
- * 缺少有效租户编号或名称时返回 `null`，由页面按默认态渲染。
+ * - 既没有有效租户信息（`tenantId` + `tenantName`）也没有启用的演示配置时返回 `null`；
+ * - 仅命中默认演示配置（未带域名租户）时，允许 `tenantId` / `tenantName` 为 `null` 而保留 `demo`。
  */
 export function normalizeTenantConfig(
   raw: null | TenantConfig | undefined,
 ): null | TenantConfig {
-  const tenantId = raw?.tenantId?.toString().trim();
-  const tenantName = raw?.tenantName?.trim();
-  if (!tenantId || !tenantName) {
+  if (!raw) {
+    return null;
+  }
+  const tenantId = raw.tenantId?.toString().trim() || null;
+  const tenantName = raw.tenantName?.trim() || null;
+  const hasTenantIdentity = Boolean(tenantId && tenantName);
+  const demo = normalizeDemoConfig(raw.demo);
+
+  if (!hasTenantIdentity && !demo) {
     return null;
   }
 
   return {
     branding:
-      raw?.branding && typeof raw.branding === 'object' ? raw.branding : null,
-    defaultLocale: raw?.defaultLocale?.trim() || null,
-    logoUrl: raw?.logoUrl?.trim() || null,
-    tenantId,
-    tenantName,
-    welcomeSubtitle: raw?.welcomeSubtitle?.trim() || null,
-    welcomeTitle: raw?.welcomeTitle?.trim() || null,
+      raw.branding && typeof raw.branding === 'object' ? raw.branding : null,
+    defaultLocale: raw.defaultLocale?.trim() || null,
+    demo,
+    logoUrl: raw.logoUrl?.trim() || null,
+    tenantId: hasTenantIdentity ? tenantId : null,
+    tenantName: hasTenantIdentity ? tenantName : null,
+    welcomeSubtitle: raw.welcomeSubtitle?.trim() || null,
+    welcomeTitle: raw.welcomeTitle?.trim() || null,
   };
 }
 
@@ -47,6 +57,17 @@ export function resolveSupportedTenantLocale(
     return 'en-US';
   }
   return null;
+}
+
+/**
+ * 计算登录页最终应展示的语言：
+ * - 若 `tenant-config` 提供了受支持的 `defaultLocale`，按对应语言展示；
+ * - 否则默认使用简体中文（`zh-CN`）。
+ */
+export function resolveLoginPageLocale(
+  rawLocale?: null | string,
+): SupportedLanguagesType {
+  return resolveSupportedTenantLocale(rawLocale) ?? 'zh-CN';
 }
 
 /**

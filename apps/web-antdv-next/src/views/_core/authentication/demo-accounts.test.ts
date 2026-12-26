@@ -44,11 +44,7 @@ describe('demo-accounts', () => {
           roleName: '无效',
         },
       ],
-      badge: ' 演示环境 ',
       enabled: true,
-      notice: ' 演示数据可能定期重置 ',
-      tenantName: ' 星辰教育集团 ',
-      title: ' 当前为在线演示环境 ',
     });
 
     expect(config).toEqual({
@@ -62,11 +58,7 @@ describe('demo-accounts', () => {
           scope: '总部',
         },
       ],
-      badge: '演示环境',
       enabled: true,
-      notice: '演示数据可能定期重置',
-      tenantName: '星辰教育集团',
-      title: '当前为在线演示环境',
     });
   });
 

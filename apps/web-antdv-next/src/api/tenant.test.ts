@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  DOMAIN_TENANT_MAP,
   isPlatformRequest,
   PLATFORM_PATH_PREFIXES,
   resolveDomainTenantId,
@@ -230,16 +229,18 @@ describe('shouldFetchPlatformScope（是否补发平台口径请求）', () => {
   });
 });
 
-describe('resolveDomainTenantId 与 resolveEffectiveTenantId（子域名租户绑定）', () => {
-  it('识别 td0001~td0003 子域名并返回对应租户 ID', () => {
-    expect(DOMAIN_TENANT_MAP['td0001.doixiao.com']).toBe('1000001');
-    expect(resolveDomainTenantId('td0001.doixiao.com')).toBe('1000001');
-    expect(resolveDomainTenantId('TD0002.DOIXIAO.COM')).toBe('1000002');
-    expect(resolveDomainTenantId('td0003.doixiao.com:443')).toBe('1000003');
+describe('resolveDomainTenantId 与 resolveEffectiveTenantId（子域名租户动态提取）', () => {
+  it('从 td<数字>.doixiao.com 动态提取租户 ID', () => {
+    expect(resolveDomainTenantId('td1000001.doixiao.com')).toBe('1000001');
+    expect(resolveDomainTenantId('TD1000002.DOIXIAO.COM')).toBe('1000002');
+    expect(resolveDomainTenantId('td1000003.doixiao.com:443')).toBe('1000003');
+    expect(resolveDomainTenantId('td9876543.doixiao.com')).toBe('9876543');
   });
 
-  it('未识别域名返回 null 并回退到页面选中租户', () => {
+  it('未匹配域名返回 null 并回退到页面选中租户', () => {
     expect(resolveDomainTenantId('demo.doixiao.com')).toBeNull();
+    expect(resolveDomainTenantId('tdabc.doixiao.com')).toBeNull();
+    expect(resolveDomainTenantId('td.doixiao.com')).toBeNull();
     expect(resolveDomainTenantId('localhost')).toBeNull();
     expect(resolveDomainTenantId('')).toBeNull();
     expect(resolveEffectiveTenantId('1000002', 'demo.doixiao.com')).toBe(
@@ -248,11 +249,11 @@ describe('resolveDomainTenantId 与 resolveEffectiveTenantId（子域名租户�
     expect(resolveEffectiveTenantId(null, 'demo.doixiao.com')).toBeNull();
   });
 
-  it('已识别域名强制覆盖页面选中租户', () => {
-    expect(resolveEffectiveTenantId('1000003', 'td0001.doixiao.com')).toBe(
+  it('已匹配域名强制覆盖页面选中租户', () => {
+    expect(resolveEffectiveTenantId('1000003', 'td1000001.doixiao.com')).toBe(
       '1000001',
     );
-    expect(resolveEffectiveTenantId(null, 'td0002.doixiao.com')).toBe(
+    expect(resolveEffectiveTenantId(null, 'td1000002.doixiao.com')).toBe(
       '1000002',
     );
   });

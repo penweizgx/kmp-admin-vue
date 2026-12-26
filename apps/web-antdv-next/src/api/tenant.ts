@@ -114,19 +114,15 @@ export function shouldAttachTenantHeader(options: {
  * 非平台管理员没有平台层码，不必补。
  */
 /**
- * 固定子域名到租户 ID 的映射表（与平台库 `p_tenant` 保持一致）。
+ * 租户独立子域名规则：`td<数字租户ID>.doixiao.com`（如 `td1000001.doixiao.com`）。
  *
- * 命中的子域名在请求拦截器与登录入口中会强制锁定对应租户；
+ * 命中的子域名直接提取数字租户 ID 并在请求拦截器与登录入口强制锁定；
  * 未命中的域名（如 `demo.doixiao.com`、`localhost`）继续走原有页面控制逻辑。
  */
-export const DOMAIN_TENANT_MAP: Readonly<Record<string, string>> = {
-  'td0001.doixiao.com': '1000001',
-  'td0002.doixiao.com': '1000002',
-  'td0003.doixiao.com': '1000003',
-};
+const TENANT_SUBDOMAIN_PATTERN = /^td(\d+)\.doixiao\.com$/i;
 
 /**
- * 按主机名解析域名绑定的固定租户 ID；未识别时返回 `null`。
+ * 按主机名动态提取子域名中的数字租户 ID；未匹配时返回 `null`。
  */
 export function resolveDomainTenantId(
   hostname: string | undefined = globalThis.location?.hostname,
@@ -135,7 +131,8 @@ export function resolveDomainTenantId(
     return null;
   }
   const normalized = hostname.trim().toLowerCase().split(':', 1)[0] ?? '';
-  return DOMAIN_TENANT_MAP[normalized] ?? null;
+  const match = TENANT_SUBDOMAIN_PATTERN.exec(normalized);
+  return match?.[1] ?? null;
 }
 
 /**

@@ -14,6 +14,7 @@ import {
 import { preferences } from '@vben/preferences';
 
 import antdEnLocale from 'antdv-next/dist/locale/en_US';
+import antdKoLocale from 'antdv-next/dist/locale/ko_KR';
 import antdDefaultLocale from 'antdv-next/dist/locale/zh_CN';
 import dayjs from 'dayjs';
 
@@ -57,6 +58,10 @@ async function loadDayjsLocale(lang: SupportedLanguagesType) {
       locale = await import('dayjs/locale/en');
       break;
     }
+    case 'ko-KR': {
+      locale = await import('dayjs/locale/ko');
+      break;
+    }
     case 'zh-CN': {
       locale = await import('dayjs/locale/zh-cn');
       break;
@@ -81,6 +86,10 @@ async function loadAntdLocale(lang: SupportedLanguagesType) {
   switch (lang) {
     case 'en-US': {
       antdLocale.value = antdEnLocale;
+      break;
+    }
+    case 'ko-KR': {
+      antdLocale.value = antdKoLocale;
       break;
     }
     case 'zh-CN': {

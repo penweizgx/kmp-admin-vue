@@ -27,6 +27,10 @@ export const SUPPORT_LANGUAGES: LanguageOption<SupportedLanguagesType>[] = [
     label: 'English',
     value: 'en-US',
   },
+  {
+    label: '한국어',
+    value: 'ko-KR',
+  },
 ];
 
 // --- 动态语言列表管理 ---

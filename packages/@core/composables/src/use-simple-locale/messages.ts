@@ -14,6 +14,17 @@ export const messages: Partial<Record<Locale, Record<string, string>>> = {
     toggleSidebar: 'Toggle sidebar',
     confirmTitle: 'Please Confirm',
   },
+  'ko-KR': {
+    cancel: '취소',
+    collapse: '접기',
+    confirm: '확인',
+    expand: '펼치기',
+    prompt: '안내',
+    reset: '초기화',
+    submit: '제출',
+    toggleSidebar: '사이드바 전환',
+    confirmTitle: '확인해 주세요',
+  },
   'zh-CN': {
     cancel: '取消',
     collapse: '收起',

@@ -1,0 +1,16 @@
+{
+  "viewStudent": "학생 프로필 보기",
+  "returnAdmission": "입학 등록으로 돌아가기",
+  "openStudentList": "학생 목록",
+  "returnStudentList": "학생 목록으로 돌아가기",
+  "returnWorkspace": "워크스페이스로 돌아가기",
+  "stay": "계속 편집",
+  "discardAndLeave": "저장하지 않고 나가기",
+  "busy": "현재 처리를 먼저 완료한 후 나가주세요.",
+  "resumeFailed": "기존 입학 등록을 복원하지 못했습니다. 다시 시도하거나 목록으로 돌아가세요.",
+  "abandon": "복원 중단",
+  "recordChanged": "기존 등록 내역이 변경되었습니다. 다시 선택해 주세요.",
+  "outsidePage": "기존 등록 내역이 현재 페이지에 없습니다.",
+  "pageChanged": "기존 페이지 번호가 유효하지 않아 마지막 페이지로 이동했습니다.",
+  "scopeChanged": "기존 입학 캠퍼스의 권한이 해제되어 기존 작업을 종료했습니다."
+}

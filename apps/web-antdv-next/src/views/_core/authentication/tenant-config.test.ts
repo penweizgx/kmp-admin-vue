@@ -115,7 +115,9 @@ describe('tenant-config helpers', () => {
     expect(resolveSupportedTenantLocale('zh_Hans')).toBe('zh-CN');
     expect(resolveSupportedTenantLocale('en-US')).toBe('en-US');
     expect(resolveSupportedTenantLocale('en')).toBe('en-US');
-    expect(resolveSupportedTenantLocale('ko-KR')).toBeNull();
+    expect(resolveSupportedTenantLocale('ko-KR')).toBe('ko-KR');
+    expect(resolveSupportedTenantLocale('ko')).toBe('ko-KR');
+    expect(resolveSupportedTenantLocale('ja-JP')).toBeNull();
     expect(resolveSupportedTenantLocale('')).toBeNull();
     expect(resolveSupportedTenantLocale(null)).toBeNull();
   });
@@ -123,7 +125,8 @@ describe('tenant-config helpers', () => {
   it('defaults login page locale to zh-CN when tenant defaultLocale is absent or unsupported', () => {
     expect(resolveLoginPageLocale('en-US')).toBe('en-US');
     expect(resolveLoginPageLocale('zh-CN')).toBe('zh-CN');
-    expect(resolveLoginPageLocale('ko-KR')).toBe('zh-CN');
+    expect(resolveLoginPageLocale('ko-KR')).toBe('ko-KR');
+    expect(resolveLoginPageLocale('ja-JP')).toBe('zh-CN');
     expect(resolveLoginPageLocale('')).toBe('zh-CN');
     expect(resolveLoginPageLocale(null)).toBe('zh-CN');
     expect(resolveLoginPageLocale(undefined)).toBe('zh-CN');

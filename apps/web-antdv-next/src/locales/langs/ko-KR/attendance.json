@@ -1,0 +1,303 @@
+{
+  "dailyRoster": {
+    "quick": {
+      "replay": "기존 일괄 출석 체크 재시도({count})",
+      "all": "전체 반",
+      "pending": "확인 대기",
+      "absence": "미처리 결석",
+      "confirmed": "확인됨 {confirmed} / {total}명",
+      "basis": "출석과 사유 결석 모두 확인됨으로 집계됩니다",
+      "rest": "비출결일에는 출석률에 반영되지 않으며 이전 판정이 유지됩니다. 가능한 작업은 해당 날짜의 권한과 상태를 따릅니다.",
+      "zero": "해당 날짜의 출결 대상 학생이 없습니다",
+      "retryOne": "이 학생 재시도",
+      "choose": "체크 가능한 학생 전체 선택({count})",
+      "reset": "필터 초기화",
+      "emptyClass": "해당 날짜에 이 반에 속한 학생이 없습니다",
+      "retryVisible": "현재 재시도 가능({count})"
+    },
+    "action": {
+      "cancelCheckIn": "출석 취소",
+      "checkIn": "출석 체크",
+      "correct": "수정",
+      "makeUp": "추가 등록",
+      "viewArchive": "학적 보기",
+      "viewHistory": "작업 이력",
+      "viewLeave": "결석 보기",
+      "viewMonth": "월간 보기"
+    },
+    "actions": "작업",
+    "archived": "보관 잠금",
+    "attendance": "출결 상태",
+    "batchCheckIn": "일괄 출석 체크({count})",
+    "batchDetails": "학생별 결과",
+    "batchResult": "출석 체크 성공 {successful}명, 실패 {failed}명",
+    "checkedIn": "출석 체크 완료",
+    "empty": "조건에 맞는 학생이 없습니다",
+    "forbidden": "해당 일자 명부를 조회할 권한이 없습니다",
+    "loadError": "일일 명부 불러오기 실패",
+    "loading": "일일 명부 불러오는 중",
+    "metric": {
+      "expected": "출결 대상",
+      "leave": "사유 결석",
+      "pending": "대기",
+      "present": "출석",
+      "unprocessedAbsence": "결석(미처리)"
+    },
+    "note": "비고",
+    "openDate": "출결 보기",
+    "pendingLeave": "처리 대기 중인 결석 신청 있음",
+    "retry": "다시 시도",
+    "retryFailed": "실패 항목 재시도",
+    "selectAll": "체크 가능한 모든 학생 선택",
+    "selectStudent": "학생 {name} 선택",
+    "student": "학생",
+    "title": "일일 출결 명부"
+  },
+  "dayStatus": {
+    "leave": "사유 결석",
+    "nonAttendance": "비출결일",
+    "notEnrolled": "미재학",
+    "notStarted": "시작 전",
+    "pending": "대기",
+    "present": "출석",
+    "suspension": "휴학",
+    "unprocessedAbsence": "결석(미처리)"
+  },
+  "historicalStatus": "이전 판정: {status}",
+  "studentMonth": {
+    "action": {
+      "correct": "출결 수정",
+      "viewHistory": "작업 이력 보기",
+      "viewLeave": "결석 기록 보기",
+      "checkIn": "출석 체크",
+      "cancelCheckIn": "출석 취소",
+      "makeUp": "추가 등록"
+    },
+    "calendar": "학생 출결 캘린더",
+    "empty": "해당 월의 출결 기록이 없습니다",
+    "forbidden": "해당 학생의 출결을 조회할 권한이 없습니다",
+    "loadError": "출결 불러오기 실패",
+    "loading": "출결 불러오는 중",
+    "note": "비고",
+    "pickMonth": "출결 월",
+    "recognition": "출결 판정",
+    "retry": "다시 시도",
+    "summary": {
+      "attendanceRate": "출석률",
+      "expectedDays": "출결 대상 일수",
+      "leaveDays": "사유 결석 일수",
+      "pendingDays": "대기 일수",
+      "presentDays": "출석 일수",
+      "unprocessedAbsenceDays": "미처리 결석 일수"
+    },
+    "title": "월간 출결 보기",
+    "unavailable": "해당 없음",
+    "weekday": {
+      "fri": "금",
+      "mon": "월",
+      "sat": "토",
+      "sun": "일",
+      "thu": "목",
+      "tue": "화",
+      "wed": "수"
+    }
+  },
+  "page": {
+    "title": "반별 일일 출결",
+    "menu": "학생 출결",
+    "pickClazz": "반 선택",
+    "pickDate": "출결 날짜",
+    "searchStudent": "학생 이름 검색",
+    "allStatuses": "전체 출결 상태",
+    "refresh": "새로고침",
+    "closedClazz": "종반됨",
+    "forbidden": "현재 출결 범위를 사용할 권한이 없습니다",
+    "scopeFailed": "출결 범위를 불러오지 못했습니다. 다시 시도해 주세요",
+    "selectWorkspace": "먼저 워크스페이스를 선택해 주세요",
+    "invalidLocation": "위치가 만료되었거나 현재 승인된 캠퍼스에 속하지 않습니다. 반과 날짜를 다시 선택해 주세요",
+    "noClazz": "현재 캠퍼스에 접근 가능한 반이 없습니다",
+    "actionUnavailable": "현재 권한, 날짜 또는 상태에서는 이 작업을 수행할 수 없습니다. 새로고침하여 확인해 주세요",
+    "saveFailed": "출결 작업에 실패했습니다. 다시 시도해 주세요",
+    "batchFailed": "일괄 출석 체크가 완료되지 않았습니다. 새로고침 후 확인하고 다시 시도해 주세요",
+    "batchLimit": "한 번에 최대 {count}명의 학생까지 선택할 수 있습니다"
+  },
+  "change": {
+    "action": {
+      "SIGN_IN": "출석 체크",
+      "CANCEL": "출석 취소",
+      "SUPPLEMENT": "출석 추가 등록",
+      "CORRECT": "출결 수정"
+    },
+    "remark": "출결 비고",
+    "reason": "작업 사유",
+    "submit": "확인 및 제출"
+  },
+  "history": {
+    "title": "출결 작업 이력",
+    "failed": "작업 이력을 불러오지 못했습니다",
+    "empty": "해당 날짜의 작업 이력이 없습니다",
+    "cleared": "최종 판정 없음",
+    "previousRemark": "기존 비고",
+    "previous": "이전",
+    "next": "다음"
+  },
+  "calendar": {
+    "WORKING": "평일",
+    "HOLIDAY": "휴일",
+    "ADJUSTED_WORKDAY": "대체 근무일",
+    "CAMPUS_WORKDAY": "캠퍼스 출결일",
+    "CAMPUS_HOLIDAY": "캠퍼스 휴무일"
+  },
+  "leave": {
+    "title": "결석 관리",
+    "description": "학부모가 제출한 결석 신청을 처리하고, 교사가 대신 접수한 유효 결석을 등록합니다.",
+    "reload": "새로고침",
+    "forbidden": "결석 내역을 조회할 권한이 없습니다(attendance:leave:read 필요)",
+    "scopeFailed": "결석 범위를 불러오지 못했습니다. 다시 시도해 주세요",
+    "selectWorkspace": "먼저 워크스페이스를 선택해 주세요",
+    "tabs": {
+      "applications": "결석 신청",
+      "records": "결석 기록"
+    },
+    "searchStudent": "학생 검색",
+    "filterStatus": "상태",
+    "filterType": "결석 유형",
+    "allStatuses": "전체 상태",
+    "allTypes": "전체 유형",
+    "dateRange": "날짜 범위",
+    "startDate": "시작일",
+    "endDate": "종료일",
+    "reset": "초기화",
+    "loadFailed": "결석 데이터를 불러오지 못했습니다",
+    "empty": "조건에 맞는 기록이 없습니다",
+    "noCampus": "현재 계정에 접근 가능한 출결 캠퍼스가 없습니다",
+    "total": "총 {total}건",
+    "columns": {
+      "student": "학생",
+      "range": "기간",
+      "type": "유형",
+      "reason": "사유",
+      "status": "상태",
+      "source": "출처",
+      "appliedAt": "신청 일시",
+      "decidedAt": "처리 일시",
+      "coveredDates": "적용일",
+      "actions": "작업"
+    },
+    "applicationStatus": {
+      "PENDING_REVIEW": "처리 대기",
+      "APPROVED": "승인됨",
+      "REJECTED": "반려됨",
+      "WITHDRAWN": "철회됨"
+    },
+    "recordStatus": {
+      "ACTIVE": "적용 중",
+      "ENDED": "복귀 종료",
+      "SPLIT": "분할됨",
+      "VOIDED": "무효 처리됨"
+    },
+    "source": {
+      "APPLICATION": "신청 승인",
+      "DIRECT": "직접 등록"
+    },
+    "type": {
+      "SICK_LEAVE": "병결",
+      "PERSONAL_LEAVE": "사유 결석",
+      "SUSPENSION": "휴학"
+    },
+    "applicationTitle": "결석 신청 상세",
+    "recordTitle": "결석 기록 상세",
+    "detail": {
+      "application": "상세 열기",
+      "record": "상세 열기",
+      "student": "학생",
+      "studentId": "학번",
+      "range": "결석 기간",
+      "type": "결석 유형",
+      "reason": "결석 사유",
+      "status": "상태",
+      "appliedAt": "신청 일시",
+      "decidedAt": "처리 일시",
+      "decidedBy": "처리자",
+      "decisionReason": "처리 의견",
+      "coveredDates": "적용일",
+      "source": "출처",
+      "sourceApplication": "원본 신청",
+      "parentRecord": "상위 기록",
+      "endedOn": "종료일",
+      "version": "버전",
+      "history": "처리 이력",
+      "historyEmpty": "처리 이력이 없습니다",
+      "handledAt": "처리 시간",
+      "approve": "승인",
+      "reject": "반려",
+      "close": "닫기",
+      "loadFailed": "상세 정보를 불러오지 못했습니다",
+      "decidable": "처리 대기 중인 신청입니다. 전체 승인 또는 반려할 수 있습니다.",
+      "decided": "이미 처리된 신청이므로 다시 처리할 수 없습니다.",
+      "maintainPending": "조정, 조기 복귀, 분할 및 무효 처리는 이후 버전에 제공될 예정입니다."
+    },
+    "approve": {
+      "title": "결석 신청 승인",
+      "body": "승인하면 해당 기간 내 학생의 출결 대상일에 '사유 결석' 판정이 생성되고 유효 결석 기록이 저장됩니다.",
+      "scope": "기간과 학생이 정확한지 확인한 후 제출해 주세요.",
+      "warning": "기간 내에 이미 출석 기록이나 다른 유효 결석이 있는 경우 전체 신청이 거부되며 부분 적용되지 않습니다.",
+      "confirm": "승인 확인",
+      "success": "신청이 승인되었습니다"
+    },
+    "reject": {
+      "title": "결석 신청 반려",
+      "reason": "반려 사유",
+      "reasonHint": "필수 입력 항목이며, 신청의 처리 의견에 표시됩니다.",
+      "confirm": "반려 확인",
+      "success": "신청이 반려되었습니다"
+    },
+    "register": {
+      "title": "결석 직접 등록",
+      "open": "직접 등록",
+      "student": "학생",
+      "studentHint": "이름 또는 학번으로 검색하세요. 현재 캠퍼스의 재학생만 선택할 수 있습니다.",
+      "studentEmpty": "일치하는 학생이 없습니다",
+      "type": "결석 유형",
+      "range": "결석 기간",
+      "rangeHint": "여러 날을 지정할 수 있으며, 기간 내 출결 대상일에만 적용됩니다.",
+      "reason": "등록 사유",
+      "reasonHint": "필수 입력 항목이며, 감사 로그에 기록됩니다.",
+      "submit": "등록",
+      "success": "유효 결석이 등록되었습니다",
+      "noStudents": "현재 캠퍼스 명부가 비어 있어 등록할 수 없습니다",
+      "noPermission": "직접 등록할 권한이 없습니다(attendance:leave:manage 필요)",
+      "issue": {
+        "studentRequired": "학생을 선택해 주세요",
+        "typeRequired": "결석 유형을 선택해 주세요",
+        "fromDate": "시작일을 선택해 주세요",
+        "toDate": "종료일을 선택해 주세요",
+        "reasonRequired": "등록 사유를 입력해 주세요",
+        "dateRange": "종료일은 시작일보다 빠를 수 없습니다"
+      }
+    },
+    "conflict": {
+      "title": "결석과 출결 충돌",
+      "intro": "아래 날짜 또는 월로 인해 이번 작업이 차단되었으며 부분 적용되지 않습니다. 처리 후 다시 제출해 주세요.",
+      "reason": {
+        "alreadyPresent": "이미 출석 판정이 있으므로 해당 날짜의 출결을 먼저 처리해야 합니다",
+        "noAttendanceDay": "기간 내에 출결 대상일이 없습니다",
+        "onLeave": "이미 다른 유효 결석이 있습니다",
+        "outsideMembership": "기간이 본 캠퍼스 주반 재학 기간을 벗어납니다",
+        "studentNotFound": "학생이 존재하지 않거나 본 캠퍼스에 속해 있지 않습니다",
+        "unknown": "결석 기준 정보가 변경되었습니다. 새로고침 후 다시 확인해 주세요"
+      }
+    },
+    "submitFailed": "제출에 실패했습니다. 다시 시도해 주세요",
+    "staleVersion": "다른 요청에 의해 데이터가 수정되었습니다. 상세 내용을 새로고침한 후 다시 작업해 주세요",
+    "studentFallback": "학번 {id}",
+    "rosterFailed": "일부 학생 이름을 불러오지 못해 목록에 학번으로 표시됩니다",
+    "openDay": "일일 출결 보기",
+    "decideNoPermission": "결석 신청을 처리할 권한이 없습니다(attendance:leave:decide 필요)",
+    "recordMissing": "해당 결석 기록이 존재하지 않거나 현재 캠퍼스에 속하지 않습니다",
+    "notFound": "결석 신청이 존재하지 않거나 현재 캠퍼스에 속하지 않습니다",
+    "filterStudent": "학생별 보기",
+    "allStudents": "전체 학생",
+    "studentFilterHint": "먼저 학생을 선택한 뒤 상태와 날짜로 필터링하세요"
+  }
+}

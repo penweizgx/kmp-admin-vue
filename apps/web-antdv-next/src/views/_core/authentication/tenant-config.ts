@@ -56,6 +56,9 @@ export function resolveSupportedTenantLocale(
   if (normalized === 'en' || normalized.startsWith('en-')) {
     return 'en-US';
   }
+  if (normalized === 'ko' || normalized.startsWith('ko-')) {
+    return 'ko-KR';
+  }
   return null;
 }
 

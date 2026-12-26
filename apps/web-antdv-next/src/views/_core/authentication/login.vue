@@ -2,20 +2,28 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 
 import type { DemoAccount, DemoConfig } from './demo-accounts';
+import type { TenantConfig } from './tenant-config';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { AuthenticationLogin, z } from '@vben/common-ui';
-import { $t } from '@vben/locales';
+import { $t, loadLocaleMessages } from '@vben/locales';
+import { preferences, updatePreferences } from '@vben/preferences';
 import { useAccessStore } from '@vben/stores';
 
-import { getDemoConfigApi } from '#/api/core/auth';
+import { getDemoConfigApi, getTenantConfigApi } from '#/api/core/auth';
+import { resolveDomainTenantId } from '#/api/tenant';
 import { useAuthStore } from '#/store';
 
 import {
   buildDemoLoginCredentials,
   normalizeDemoConfig,
 } from './demo-accounts';
+import {
+  getTenantBadgeInitial,
+  normalizeTenantConfig,
+  resolveSupportedTenantLocale,
+} from './tenant-config';
 
 defineOptions({ name: 'Login' });
 
@@ -23,6 +31,7 @@ const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
 const demoConfig = ref<DemoConfig | null>(null);
+const tenantConfig = ref<null | TenantConfig>(null);
 const activeDemoPhone = ref<null | string>(null);
 
 // 仅在后端开启演示模式且非“登录过期重新认证弹窗”场景下展示演示标识与快捷账号
@@ -31,6 +40,15 @@ const showDemoBanner = computed(
 );
 const showDemoAccounts = computed(
   () => showDemoBanner.value && (demoConfig.value?.accounts.length ?? 0) > 0,
+);
+const showTenantBrand = computed(
+  () => Boolean(tenantConfig.value?.tenantName) && !accessStore.loginExpired,
+);
+const showCustomTitle = computed(
+  () => showTenantBrand.value || showDemoBanner.value,
+);
+const tenantBadgeInitial = computed(() =>
+  getTenantBadgeInitial(tenantConfig.value?.tenantName ?? ''),
 );
 
 async function loadDemoConfig() {
@@ -42,6 +60,35 @@ async function loadDemoConfig() {
     demoConfig.value = normalizeDemoConfig(raw);
   } catch {
     demoConfig.value = null;
+  }
+}
+
+async function loadTenantConfig() {
+  if (accessStore.loginExpired) {
+    return;
+  }
+  const domainTenantId = resolveDomainTenantId();
+  if (!domainTenantId) {
+    return;
+  }
+  try {
+    const raw = await getTenantConfigApi(domainTenantId);
+    const normalized = normalizeTenantConfig(raw);
+    tenantConfig.value = normalized;
+
+    const targetLocale = resolveSupportedTenantLocale(
+      normalized?.defaultLocale,
+    );
+    if (targetLocale && preferences.app.locale !== targetLocale) {
+      updatePreferences({
+        app: {
+          locale: targetLocale,
+        },
+      });
+      await loadLocaleMessages(targetLocale);
+    }
+  } catch {
+    tenantConfig.value = null;
   }
 }
 
@@ -60,6 +107,7 @@ async function handleDemoLogin(account: DemoAccount) {
 }
 
 onMounted(() => {
+  void loadTenantConfig();
   void loadDemoConfig();
 });
 
@@ -119,15 +167,41 @@ const formSchema = computed((): VbenFormSchema[] => {
     remember-me-field="phone"
     @submit="authStore.authLogin"
   >
-    <template v-if="showDemoBanner" #title>
+    <template v-if="showCustomTitle" #title>
       <div class="mb-5">
+        <div
+          v-if="showTenantBrand"
+          class="mb-3 inline-flex max-w-full items-center gap-2.5 rounded-full border border-border/80 bg-card/80 py-1.5 pr-3.5 pl-1.5 shadow-xs"
+        >
+          <img
+            v-if="tenantConfig?.logoUrl"
+            :alt="tenantConfig.tenantName"
+            :src="tenantConfig.logoUrl"
+            class="size-7 shrink-0 rounded-full object-cover"
+          />
+          <span
+            v-else
+            aria-hidden="true"
+            class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary"
+          >
+            {{ tenantBadgeInitial }}
+          </span>
+          <span class="truncate text-sm font-semibold text-foreground">
+            {{ tenantConfig?.tenantName }}
+          </span>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2">
           <h2
             class="text-3xl leading-9 font-bold tracking-tight text-foreground lg:text-4xl"
           >
-            {{ `${$t('authentication.welcomeBack')} 👋🏻` }}
+            {{
+              tenantConfig?.welcomeTitle ||
+              `${$t('authentication.welcomeBack')} 👋🏻`
+            }}
           </h2>
           <span
+            v-if="showDemoBanner"
             class="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300"
           >
             {{ demoConfig?.badge || $t('authentication.demoBadge') }}
@@ -135,10 +209,13 @@ const formSchema = computed((): VbenFormSchema[] => {
         </div>
 
         <p class="mt-2 text-sm text-muted-foreground">
-          {{ $t('authentication.loginSubtitle') }}
+          {{
+            tenantConfig?.welcomeSubtitle || $t('authentication.loginSubtitle')
+          }}
         </p>
 
         <div
+          v-if="showDemoBanner"
           class="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200"
           role="alert"
         >

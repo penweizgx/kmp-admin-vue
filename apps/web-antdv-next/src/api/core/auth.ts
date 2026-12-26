@@ -119,6 +119,17 @@ export namespace AuthApi {
     tenantName?: null | string;
     title?: null | string;
   }
+
+  /** `GET /api/auth/tenant-config` 响应载荷（按域名提取 `X-Tenant-Id` 获取） */
+  export interface TenantConfig {
+    branding?: null | Record<string, unknown>;
+    defaultLocale?: null | string;
+    logoUrl?: null | string;
+    tenantId: string;
+    tenantName: string;
+    welcomeSubtitle?: null | string;
+    welcomeTitle?: null | string;
+  }
 }
 
 /** 解包统一返回体：code 非 0 时抛出带 code 的错误 */
@@ -153,6 +164,25 @@ export async function getDemoConfigApi(): Promise<AuthApi.DemoConfig> {
     await baseRequestClient.get<RawResponse<ApiResponse<AuthApi.DemoConfig>>>(
       '/auth/demo-config',
     );
+  return unwrap(response.data);
+}
+
+/**
+ * 获取当前域名对应租户的公开配置（公开、携带 `X-Tenant-Id`、不带令牌）
+ *
+ * 走 `baseRequestClient`（无错误弹窗拦截器）：获取不到、租户不存在或网络异常时
+ * 由调用方静默降级为默认展示，不阻断正常登录流程。
+ */
+export async function getTenantConfigApi(
+  tenantId: string,
+): Promise<AuthApi.TenantConfig | null> {
+  const response = await baseRequestClient.get<
+    RawResponse<ApiResponse<AuthApi.TenantConfig | null>>
+  >('/auth/tenant-config', {
+    headers: {
+      'X-Tenant-Id': tenantId,
+    },
+  });
   return unwrap(response.data);
 }
 

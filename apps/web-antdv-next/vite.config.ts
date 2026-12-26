@@ -25,6 +25,8 @@ export default defineConfig(async ({ mode }) => {
     application: {},
     vite: {
       server: {
+        // 允许本地通过 /etc/hosts 映射 td<tenantId>.doixiao.com 访问开发服务器
+        allowedHosts: ['.doixiao.com'],
         proxy: {
           '/api': useMock
             ? {

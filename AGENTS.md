@@ -10,7 +10,7 @@
 
 - 修改页面、组件、API 或跨包代码前：查 [docs/ARCHITECTURE.md](../docs/frontend/ARCHITECTURE.md)。
 - 新增页面，或变更页面信息层级、布局、主操作或关键交互流程前，按 [UI 设计与交接](../docs/frontend/UI-DESIGN-GUIDE.md) 读取对应设计。缺失的设计按清单补齐，契约缺口标明依赖并继续可实现部分。实现中涉及的布局、操作优先级或状态行为变更回写设计，再按同一版验收。
-- 运行命令、补测试或调整工程配置前：查 [docs/CONTRIBUTING.md](../docs/frontend/CONTRIBUTING.md)。
+- 运行命令、本地启停、补测试或调整工程配置前：查 [docs/CONTRIBUTING.md](../docs/frontend/CONTRIBUTING.md)（连真实后端启停优先使用 `scripts/dev-server.sh start|status|logs|stop`，避免手工拼环境变量或踩本机 pnpm/corepack 架构差异）。
 - 修改请求、错误处理、认证、租户或 Mock 契约前：从 [docs/API-CONTRACT.md](../docs/frontend/API-CONTRACT.md) 定位相关模块，并核对后端契约；不要求通读整份文档。旧设计和历史实测不能覆盖现行契约，发现实现不符时登记差异并明确决策。
 
 ## 必须遵守的核心规则

@@ -15,7 +15,10 @@ import { getTenantConfigApi } from '#/api/core/auth';
 import { resolveDomainTenantId } from '#/api/tenant';
 import { useAuthStore } from '#/store';
 
-import { buildDemoLoginCredentials } from './demo-accounts';
+import {
+  buildDemoLoginCredentials,
+  getDemoLanguageEntries,
+} from './demo-accounts';
 import {
   getTenantBadgeInitial,
   normalizeTenantConfig,
@@ -47,6 +50,11 @@ const showCustomTitle = computed(
 );
 const tenantBadgeInitial = computed(() =>
   getTenantBadgeInitial(tenantConfig.value?.tenantName ?? ''),
+);
+const demoLanguageEntries = computed(() =>
+  getDemoLanguageEntries(
+    tenantConfig.value?.tenantId ?? resolveDomainTenantId(),
+  ),
 );
 
 async function applyLoginLocale(rawLocale?: null | string) {
@@ -209,6 +217,32 @@ const formSchema = computed((): VbenFormSchema[] => {
           <p class="mt-1 opacity-90">
             {{ $t('authentication.demoBannerNotice') }}
           </p>
+          <div
+            class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-amber-500/20 pt-2"
+          >
+            <span class="text-[11px] font-medium opacity-80">
+              {{ $t('authentication.demoOtherLanguages') }}:
+            </span>
+            <template v-for="site in demoLanguageEntries" :key="site.tenantId">
+              <span
+                v-if="site.current"
+                aria-current="page"
+                class="inline-flex items-center gap-1 rounded-full bg-amber-600/15 px-2 py-0.5 text-[11px] font-semibold text-amber-950 dark:bg-amber-400/20 dark:text-amber-100"
+              >
+                <span>{{ site.label }}</span>
+                <span class="text-[10px] opacity-75">
+                  ({{ $t('authentication.demoCurrentBadge') }})
+                </span>
+              </span>
+              <a
+                v-else
+                :href="site.href"
+                class="inline-flex items-center rounded-full border border-amber-600/30 bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 transition-colors hover:border-amber-600/60 hover:bg-background dark:border-amber-400/30 dark:text-amber-200 dark:hover:bg-background/90"
+              >
+                {{ site.label }}
+              </a>
+            </template>
+          </div>
         </div>
       </div>
     </template>

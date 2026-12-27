@@ -62,12 +62,9 @@ import {
   globalShareState,
   IconPicker,
   VbenCollapsibleParams,
-  VCropper,
 } from '@vben/common-ui';
-import { useSortable } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
-import { VbenTiptap } from '@vben/plugins/tiptap';
 import { isEmpty } from '@vben/utils';
 
 import { message, Modal, notification } from 'antdv-next';
@@ -75,6 +72,13 @@ import { message, Modal, notification } from 'antdv-next';
 import { upload_file } from '#/api';
 
 import { createThemeAwareButton } from './theme-aware-button';
+
+const VbenTiptap = defineAsyncComponent(() =>
+  import('@vben/plugins/tiptap').then((res) => res.VbenTiptap),
+);
+const VCropper = defineAsyncComponent(() =>
+  import('@vben/common-ui').then((res) => res.VCropper),
+);
 type AdapterUploadProps = UploadProps & {
   aspectRatio?: string;
   crop?: boolean;
@@ -343,7 +347,7 @@ function cropImage(file: File, aspectRatio: string | undefined) {
     let objectUrl: null | string = null;
 
     const open = ref<boolean>(true);
-    const cropperRef = ref<InstanceType<typeof VCropper> | null>(null);
+    const cropperRef = ref<any>(null);
 
     function closeModal() {
       open.value = false;
@@ -552,6 +556,7 @@ function withPreviewUpload() {
           return;
         }
 
+        const { useSortable } = await import('@vben/hooks');
         const { initializeSortable } = useSortable(container, {
           animation: 300,
           delay: 400,

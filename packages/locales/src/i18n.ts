@@ -75,12 +75,19 @@ function loadLocalesMapFromDir(
     }
   }
 
-  // Convert raw locale data into async import functions
+  // Convert raw locale data into async import functions (load files concurrently)
   for (const [locale, files] of Object.entries(localesRaw)) {
     localesMap[locale] = async () => {
+      const entries = Object.entries(files);
+      const loaded = await Promise.all(
+        entries.map(
+          async ([fileName, importFn]) =>
+            [fileName, ((await importFn()) as any)?.default] as const,
+        ),
+      );
       const messages: Record<string, any> = {};
-      for (const [fileName, importFn] of Object.entries(files)) {
-        messages[fileName] = ((await importFn()) as any)?.default;
+      for (const [fileName, content] of loaded) {
+        messages[fileName] = content;
       }
       return { default: messages };
     };
@@ -126,13 +133,15 @@ async function loadLocaleMessages(lang: SupportedLanguagesType) {
   }
   setSimpleLocale(lang);
 
-  const message = await localesMap[lang]?.();
+  const [message, mergeMessage] = await Promise.all([
+    localesMap[lang]?.(),
+    loadMessages(lang),
+  ]);
 
   if (message?.default) {
     i18n.global.setLocaleMessage(lang, message.default);
   }
 
-  const mergeMessage = await loadMessages(lang);
   i18n.global.mergeLocaleMessage(lang, mergeMessage);
 
   return setI18nLanguage(lang);

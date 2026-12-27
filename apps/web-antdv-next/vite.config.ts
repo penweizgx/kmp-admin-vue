@@ -24,6 +24,35 @@ export default defineConfig(async ({ mode }) => {
   return {
     application: {},
     vite: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                {
+                  name(id) {
+                    const match = id.match(
+                      /\/langs\/(zh-CN|en-US|ko-KR|zh-TW)\//,
+                    );
+                    return match ? `locale-${match[1]}` : null;
+                  },
+                  priority: 40,
+                },
+                {
+                  name: 'vendor-vue',
+                  priority: 25,
+                  test: /node_modules[\\/](vue|@vue|vue-router|pinia|vue-i18n|@intlify|@vueuse)[\\/]/,
+                },
+                {
+                  name: 'vendor-zod',
+                  priority: 20,
+                  test: /node_modules[\\/]zod[\\/]/,
+                },
+              ],
+            },
+          },
+        },
+      },
       server: {
         // 允许本地通过 /etc/hosts 映射 td<tenantId>.doixiao.com 访问开发服务器
         allowedHosts: ['.doixiao.com'],

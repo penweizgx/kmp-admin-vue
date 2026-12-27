@@ -13,12 +13,9 @@ import {
 } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 
-import antdEnLocale from 'antdv-next/dist/locale/en_US';
-import antdKoLocale from 'antdv-next/dist/locale/ko_KR';
-import antdDefaultLocale from 'antdv-next/dist/locale/zh_CN';
 import dayjs from 'dayjs';
 
-const antdLocale = ref<Locale>(antdDefaultLocale);
+const antdLocale = ref<Locale>({} as Locale);
 
 const modules = import.meta.glob('./langs/**/*.json');
 
@@ -79,21 +76,24 @@ async function loadDayjsLocale(lang: SupportedLanguagesType) {
 }
 
 /**
- * 加载antd的语言包
+ * 按需加载 antd 语言包，避免把全部语言包同步打入首屏
  * @param lang
  */
 async function loadAntdLocale(lang: SupportedLanguagesType) {
   switch (lang) {
     case 'en-US': {
-      antdLocale.value = antdEnLocale;
+      const mod = await import('antdv-next/dist/locale/en_US');
+      antdLocale.value = mod.default;
       break;
     }
     case 'ko-KR': {
-      antdLocale.value = antdKoLocale;
+      const mod = await import('antdv-next/dist/locale/ko_KR');
+      antdLocale.value = mod.default;
       break;
     }
     case 'zh-CN': {
-      antdLocale.value = antdDefaultLocale;
+      const mod = await import('antdv-next/dist/locale/zh_CN');
+      antdLocale.value = mod.default;
       break;
     }
   }

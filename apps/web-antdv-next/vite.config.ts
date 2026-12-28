@@ -44,9 +44,19 @@ export default defineConfig(async ({ mode }) => {
                   test: /node_modules[\\/](vue|@vue|vue-router|pinia|vue-i18n|@intlify|@vueuse)[\\/]/,
                 },
                 {
+                  name: 'vendor-antd-core',
+                  priority: 22,
+                  test: /node_modules[\\/](@antdv-next[\\/]cssinjs|@ant-design[\\/]|@v-c[\\/]util|@v-c[\\/]portal|@v-c[\\/]resize-observer|@v-c[\\/]mutate-observer|@v-c[\\/]trigger|@v-c[\\/]overflow|antdv-next[\\/]dist[\\/](_util|config-provider|theme|style|message|notification|button|app)[\\/])/,
+                },
+                {
                   name: 'vendor-zod',
                   priority: 20,
                   test: /node_modules[\\/]zod[\\/]/,
+                },
+                {
+                  name: 'vben-core',
+                  priority: 15,
+                  test: /packages[\\/](@core[\\/]base|utils|constants|preferences|stores)[\\/]/,
                 },
               ],
             },

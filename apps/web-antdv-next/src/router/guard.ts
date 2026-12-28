@@ -5,11 +5,8 @@ import { preferences } from '@vben/preferences';
 import { useAccessStore, useTabbarStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
-import {
-  accessRoutes,
-  coreRouteNames,
-  SELECT_TENANT_PATH,
-} from '#/router/routes';
+import { ensureAuthenticatedAppReady } from '#/bootstrap-authenticated';
+import { coreRouteNames, SELECT_TENANT_PATH } from '#/router/routes';
 import { useAuthStore, useDictStore } from '#/store';
 
 import { generateAccess } from './access';
@@ -124,9 +121,14 @@ function setupAccessGuard(router: Router) {
       // ⇒ 继续往下生成路由，让他能进平台管理页（否则会被踢回登录页）。
     }
 
-    // 生成路由表
-    // 当前登录用户拥有的角色标识列表
-    const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
+    // 登录后首次进入受保护路由时，并发拉取业务路由表、后台组件适配器与用户信息
+    const [{ accessRoutes }, , userInfo] = await Promise.all([
+      import('#/router/routes/access-routes'),
+      ensureAuthenticatedAppReady(),
+      userStore.userInfo
+        ? Promise.resolve(userStore.userInfo)
+        : authStore.fetchUserInfo(),
+    ]);
     const userRoles = userInfo.roles ?? [];
 
     // 生成菜单和路由

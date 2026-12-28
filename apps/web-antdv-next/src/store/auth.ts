@@ -1,6 +1,6 @@
 import type { Recordable, UserInfo } from '@vben/types';
 
-import type { AuthApi } from '#/api';
+import type { AuthApi } from '#/api/core/auth';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -23,15 +23,14 @@ import {
   getPlatformAccountInfoApi,
   loginApi,
   logoutApi,
-} from '#/api';
-import {
-  resolveDomainTenantId,
-  shouldFetchPlatformScope,
-} from '#/api/tenant';
+} from '#/api/core';
+import { resolveDomainTenantId, shouldFetchPlatformScope } from '#/api/tenant';
 import { $t } from '#/locales';
 import { SELECT_TENANT_PATH } from '#/router/routes/core';
-import { PLATFORM_TENANT_LIST_PATH } from '#/router/routes/modules/platform';
-import { WORKSPACE_PATH } from '#/router/workspace-paths';
+import {
+  PLATFORM_TENANT_LIST_PATH,
+  WORKSPACE_PATH,
+} from '#/router/workspace-paths';
 
 /**
  * 认证与租户（工作空间）上下文

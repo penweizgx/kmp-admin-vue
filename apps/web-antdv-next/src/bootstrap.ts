@@ -11,15 +11,16 @@ import { useTitle } from '@vueuse/core';
 
 import { $t, setupI18n } from '#/locales';
 
-import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';
 import App from './app.vue';
+import { setAppInstance } from './bootstrap-authenticated';
 import { router } from './router';
 
 import './ui2/tokens.css';
 
 async function bootstrap(namespace: string) {
   const app = createApp(App);
+  setAppInstance(app);
 
   // 注册v-loading指令
   registerLoadingDirective(app, {
@@ -27,11 +28,9 @@ async function bootstrap(namespace: string) {
     spinning: 'spinning',
   });
 
-  // 并发完成组件适配器、表单配置、国际化、状态库与轻量插件的初始化
-  const [{ initTippy }, { MotionPlugin }] = await Promise.all([
-    import('@vben/common-ui/es/tippy'),
-    import('@vben/plugins/motion'),
-    initComponentAdapter(),
+  // 并发完成首屏必需的表单基础配置、国际化与状态库初始化；
+  // 登录后才使用的 Antdv 组件适配器、tippy、Motion 与业务路由表延迟到认证守卫中按需加载
+  await Promise.all([
     initSetupVbenForm(),
     setupI18n(app),
     initStores(app, { namespace }),
@@ -40,14 +39,8 @@ async function bootstrap(namespace: string) {
   // 安装权限指令
   registerAccessDirective(app);
 
-  // 初始化 tippy
-  initTippy(app);
-
   // 配置路由及路由守卫
   app.use(router);
-
-  // 配置Motion插件
-  app.use(MotionPlugin);
 
   // 动态更新标题
   watchEffect(() => {

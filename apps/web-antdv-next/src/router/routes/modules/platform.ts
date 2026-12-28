@@ -7,7 +7,7 @@ import { $t } from '#/locales';
  * 页内按钮门控走 `usePlatformAccess`（基础角色按 SD-3 无权限码，仅靠后端平台身份校验）。
  * 详见 docs/frontend/design-notes.md#router-platform
  */
-export const PLATFORM_TENANT_LIST_PATH = '/platform/tenants';
+export { PLATFORM_TENANT_LIST_PATH } from '#/router/workspace-paths';
 /** 权限资源（原 `/permission/resources`，2026-11 随菜单归并迁到这里）。 */
 export const PLATFORM_RESOURCES_PATH = '/platform/resources';
 /** 基础角色（平台定义的角色模板）。 */

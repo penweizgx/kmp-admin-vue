@@ -41,7 +41,11 @@ const menuOrder = [
   {
     icon: 'lucide:settings',
     key: 'settings',
-    paths: ['/billing/settings', '/system/dictionaries'],
+    paths: [
+      '/billing/settings',
+      '/system/dictionaries',
+      '/permission/access-logs',
+    ],
   },
   {
     icon: 'lucide:building',
@@ -52,6 +56,7 @@ const menuOrder = [
       '/platform/role-templates',
       '/platform/calendar',
       '/platform/dictionaries',
+      '/platform/access-logs',
     ],
   },
 ] as const;

@@ -1,3 +1,4 @@
+import { ACCESS_LOG_PERMISSIONS } from '../api/access-log-utils';
 import { ATTENDANCE_ACCESS_CODES } from '../features/attendance/context/attendance-access';
 import { canOpenBillingPage } from '../features/billing/access';
 import { CAMPUS_ACCESS_CODES } from '../features/campus/useCampusAccess';
@@ -29,6 +30,8 @@ export function availableBusinessPaths(access: BusinessMenuAccess) {
       platformCodes.includes(NATIONAL_CALENDAR_PERMISSIONS.read) &&
         '/platform/calendar',
       platformCodes.includes('platform:dict:read') && '/platform/dictionaries',
+      platformCodes.includes(ACCESS_LOG_PERMISSIONS.PLATFORM_READ) &&
+        '/platform/access-logs',
     ],
     teaching: [
       tenantCodes.includes(ENROLLMENT_ACCESS_CODES.readAdmission) &&
@@ -60,6 +63,8 @@ export function availableBusinessPaths(access: BusinessMenuAccess) {
       tenantCodes.includes(ROLE_ACCESS_CODES.readRole) && '/permission/roles',
       canOpenBillingPage('BillingSettings', tenantCodes) && '/billing/settings',
       tenantCodes.includes('tenant:dict:read') && '/system/dictionaries',
+      tenantCodes.includes(ACCESS_LOG_PERMISSIONS.TENANT_RECORD_READ) &&
+        '/permission/access-logs',
     ],
   };
 }

@@ -81,6 +81,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.dictionary.platformTitle'),
         },
       },
+      {
+        name: 'PlatformAccessLogs',
+        path: 'access-logs',
+        component: () => import('#/views/platform/access-logs/index.vue'),
+        meta: {
+          authority: ['platform-admin'],
+          order: 6,
+          title: $t('page.platform.accessLogs'),
+        },
+      },
     ],
   },
 ];

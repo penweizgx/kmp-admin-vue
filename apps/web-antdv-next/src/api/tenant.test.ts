@@ -135,6 +135,29 @@ describe('isPlatformRequest（平台级端点不附加 X-Tenant-Id）', () => {
     ).toBe(true);
   });
 
+  it('平台访问日志严格按路径边界识别并省略租户头', () => {
+    const currentTenantId = '1000001';
+    expect(
+      shouldAttachTenantHeader({
+        currentTenantId,
+        url: '/platform/access-logs',
+      }),
+    ).toBe(false);
+    expect(
+      shouldAttachTenantHeader({
+        currentTenantId,
+        url: '/api/platform/access-logs/101',
+      }),
+    ).toBe(false);
+    expect(isPlatformRequest('/platform/access-logs-extra')).toBe(false);
+    expect(
+      shouldAttachTenantHeader({
+        currentTenantId,
+        url: '/access-logs',
+      }),
+    ).toBe(true);
+  });
+
   it('前缀清单与文档口径一致，改动必须是有意的', () => {
     expect(PLATFORM_PATH_PREFIXES).toEqual([
       '/auth/',
@@ -144,6 +167,7 @@ describe('isPlatformRequest（平台级端点不附加 X-Tenant-Id）', () => {
       '/identity/platform',
       '/platform/calendar',
       '/platform/dictionaries',
+      '/platform/access-logs',
     ]);
   });
 });

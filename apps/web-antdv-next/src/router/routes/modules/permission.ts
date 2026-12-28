@@ -40,6 +40,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('page.permission.roles.title'),
         },
       },
+      {
+        name: 'PermissionAccessLogs',
+        path: 'access-logs',
+        component: () => import('#/views/permission/access-logs/index.vue'),
+        meta: {
+          order: 2,
+          title: $t('page.permission.accessLogs'),
+        },
+      },
     ],
   },
 ];

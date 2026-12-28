@@ -36,6 +36,7 @@
   },
   "permission": {
     "title": "권한 관리",
+    "accessLogs": "접속 로그",
     "roles": {
       "title": "역할 관리",
       "adoptTemplate": "역할 템플릿 적용",
@@ -1122,6 +1123,7 @@
   },
   "platform": {
     "title": "플랫폼 관리",
+    "accessLogs": "접속 로그",
     "calendar": {
       "title": "공휴일 일정",
       "year": "연도",

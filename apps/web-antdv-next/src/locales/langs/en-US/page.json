@@ -36,6 +36,7 @@
   },
   "permission": {
     "title": "Permissions",
+    "accessLogs": "Access Logs",
     "roles": {
       "title": "Role Management",
       "adoptTemplate": "Adopt Role Template",
@@ -1122,6 +1123,7 @@
   },
   "platform": {
     "title": "Platform",
+    "accessLogs": "Access Logs",
     "calendar": {
       "title": "Holiday Schedule",
       "year": "Year",

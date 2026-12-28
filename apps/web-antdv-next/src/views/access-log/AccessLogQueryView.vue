@@ -1,0 +1,704 @@
+<script lang="ts" setup>
+import type { TableColumnsType } from 'antdv-next';
+
+import type {
+  AccessLogItem,
+  AccessLogQueryParams,
+  AccessLogScope,
+} from '#/api/access-log';
+
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+
+import { useAccessStore } from '@vben/stores';
+
+import {
+  Alert,
+  Button,
+  DatePicker,
+  Descriptions,
+  DescriptionsItem,
+  Drawer,
+  Empty,
+  Input,
+  InputNumber,
+  Select,
+  SelectOption,
+  Space,
+  Switch,
+  Table,
+  Tag,
+} from 'antdv-next';
+import dayjs from 'dayjs';
+
+import {
+  ACCESS_LOG_PERMISSIONS,
+  formatRegionText,
+  getPlatformAccessLogDetailApi,
+  getTenantAccessLogDetailApi,
+  listPlatformAccessLogsApi,
+  listTenantAccessLogsApi,
+  resolveTenantAccessLogViewMode,
+} from '#/api/access-log';
+import { pickApiResponse, resolveErrorMessage } from '#/api/types';
+import { useCampusStore } from '#/store/campus';
+import { KmpPageHeader, KmpStatusPill } from '#/ui2/components';
+
+defineOptions({ name: 'AccessLogQueryView' });
+
+const props = defineProps<{
+  mode: 'platform' | 'tenant';
+}>();
+
+const RangePicker = DatePicker.RangePicker;
+
+const accessStore = useAccessStore();
+const campusStore = useCampusStore();
+
+const isPlatformMode = computed(() => props.mode === 'platform');
+
+const tenantViewMode = computed(() =>
+  resolveTenantAccessLogViewMode(accessStore.accessCodes),
+);
+
+const hasPermission = computed(() => {
+  if (isPlatformMode.value) {
+    return (
+      accessStore.platformAccessCodes.includes(
+        ACCESS_LOG_PERMISSIONS.PLATFORM_READ,
+      ) ||
+      accessStore.accessCodes.includes(ACCESS_LOG_PERMISSIONS.PLATFORM_READ)
+    );
+  }
+  return tenantViewMode.value !== 'none';
+});
+
+const missingCampusForCampusScope = computed(
+  () =>
+    !isPlatformMode.value &&
+    tenantViewMode.value === 'campus' &&
+    !campusStore.campusId,
+);
+
+const pageTitle = computed(() =>
+  isPlatformMode.value ? '平台访问日志' : '访问日志查询',
+);
+
+const pageSubtitle = computed(() => {
+  if (isPlatformMode.value) {
+    return '查看全平台用户与匿名/异常请求明细，支持按租户、校区、地域、接口、状态码及慢请求检索';
+  }
+  switch (tenantViewMode.value) {
+    case 'campus': {
+      return '当前为校区视图：仅展示当前所选校区内的访问日志明细';
+    }
+    case 'self': {
+      return '当前为个人视图：仅展示本人产生的访问日志记录';
+    }
+    case 'tenant': {
+      return '当前为总部视图：可查看本租户全部校区及租户级访问日志（支持按校区筛选）';
+    }
+    default: {
+      return '查看当前授权范围内的访问日志明细';
+    }
+  }
+});
+
+const scopeBadgeText = computed(() => {
+  if (isPlatformMode.value) return '运营平台 · 全量视角';
+  switch (tenantViewMode.value) {
+    case 'campus': {
+      return campusStore.campusId
+        ? `校区视角 · 校区 ${campusStore.campusId}`
+        : '校区视角 · 请先在顶部选择校区';
+    }
+    case 'self': {
+      return '个人视角 · 仅本人';
+    }
+    case 'tenant': {
+      return '总部视角 · 全租户';
+    }
+    default: {
+      return '无查询权限';
+    }
+  }
+});
+
+const filters = reactive({
+  accessScope: undefined as AccessLogScope | undefined,
+  accountId: '',
+  campusId: '',
+  city: '',
+  clientIp: '',
+  errorCode: '',
+  httpStatus: undefined as number | undefined,
+  isSlow: false,
+  onlySuspicious: false,
+  province: '',
+  routePattern: '',
+  tenantId: '',
+  timeRange: null as [dayjs.Dayjs, dayjs.Dayjs] | null,
+});
+
+const loading = ref(false);
+const errorBanner = ref<null | string>(null);
+const rows = ref<AccessLogItem[]>([]);
+const total = ref(0);
+const page = ref(1);
+const pageSize = ref(20);
+
+const detailOpen = ref(false);
+const detailLoading = ref(false);
+const detailItem = ref<AccessLogItem | null>(null);
+
+const columns = computed<TableColumnsType<AccessLogItem>>(() => {
+  const base: TableColumnsType<AccessLogItem> = [
+    {
+      dataIndex: 'occurredAt',
+      key: 'occurredAt',
+      title: '访问时间',
+      width: 180,
+    },
+    {
+      dataIndex: 'clientIp',
+      key: 'clientIp',
+      title: '来源 IP / 区域',
+      width: 210,
+    },
+    {
+      dataIndex: 'httpMethod',
+      key: 'endpoint',
+      title: '请求接口',
+      width: 260,
+    },
+    {
+      dataIndex: 'httpStatus',
+      key: 'httpStatus',
+      title: '状态 / 耗时',
+      width: 150,
+    },
+    {
+      dataIndex: 'employeeName',
+      key: 'actor',
+      title: '访问用户',
+      width: 160,
+    },
+  ];
+  if (isPlatformMode.value) {
+    base.push({
+      dataIndex: 'resolvedTenantId',
+      key: 'org',
+      title: '租户 / 校区 / 层级',
+      width: 190,
+    });
+  } else if (tenantViewMode.value === 'tenant') {
+    base.push({
+      dataIndex: 'campusId',
+      key: 'org',
+      title: '校区 / 层级',
+      width: 150,
+    });
+  }
+  base.push({
+    fixed: 'right',
+    key: 'action',
+    title: '操作',
+    width: 90,
+  });
+  return base;
+});
+
+function buildRequestParams(): AccessLogQueryParams {
+  const params: AccessLogQueryParams = {
+    accountId:
+      isPlatformMode.value || tenantViewMode.value !== 'self'
+        ? filters.accountId
+        : undefined,
+    campusId:
+      isPlatformMode.value || tenantViewMode.value === 'tenant'
+        ? filters.campusId
+        : undefined,
+    city: filters.city,
+    clientIp: filters.clientIp,
+    endTime: filters.timeRange?.[1]?.toISOString(),
+    errorCode: filters.errorCode,
+    httpStatus: filters.httpStatus,
+    isSlow: filters.isSlow ? true : undefined,
+    page: page.value,
+    province: filters.province,
+    routePattern: filters.routePattern,
+    size: pageSize.value,
+    startTime: filters.timeRange?.[0]?.toISOString(),
+  };
+  if (isPlatformMode.value) {
+    params.tenantId = filters.tenantId;
+    params.accessScope = filters.accessScope;
+    params.onlySuspicious = filters.onlySuspicious ? true : undefined;
+  }
+  return params;
+}
+
+async function fetchList() {
+  if (!hasPermission.value || missingCampusForCampusScope.value) {
+    rows.value = [];
+    total.value = 0;
+    return;
+  }
+  loading.value = true;
+  errorBanner.value = null;
+  try {
+    const params = buildRequestParams();
+    const res = isPlatformMode.value
+      ? await listPlatformAccessLogsApi(params)
+      : await listTenantAccessLogsApi(
+          params,
+          tenantViewMode.value === 'campus' ? campusStore.campusId : null,
+        );
+    rows.value = res.items;
+    total.value = res.total;
+  } catch (error) {
+    const apiResp = pickApiResponse(error);
+    errorBanner.value = resolveErrorMessage(
+      apiResp?.code,
+      apiResp?.msg || '加载访问日志失败，请稍后重试',
+    );
+  } finally {
+    loading.value = false;
+  }
+}
+
+function handleSearch() {
+  page.value = 1;
+  void fetchList();
+}
+
+function handleReset() {
+  filters.tenantId = '';
+  filters.campusId = '';
+  filters.accountId = '';
+  filters.clientIp = '';
+  filters.province = '';
+  filters.city = '';
+  filters.routePattern = '';
+  filters.httpStatus = undefined;
+  filters.errorCode = '';
+  filters.accessScope = undefined;
+  filters.isSlow = false;
+  filters.onlySuspicious = false;
+  filters.timeRange = null;
+  page.value = 1;
+  void fetchList();
+}
+
+function handleTableChange(pagination: { current?: number; pageSize?: number }) {
+  page.value = pagination.current ?? 1;
+  pageSize.value = pagination.pageSize ?? 20;
+  void fetchList();
+}
+
+async function openDetail(record: AccessLogItem) {
+  detailItem.value = record;
+  detailOpen.value = true;
+  detailLoading.value = true;
+  try {
+    detailItem.value = isPlatformMode.value
+      ? await getPlatformAccessLogDetailApi(record.id)
+      : await getTenantAccessLogDetailApi(
+          record.id,
+          tenantViewMode.value === 'campus' ? campusStore.campusId : null,
+        );
+  } catch {
+    // 若详情接口拉取失败，保留列表行快照展示
+  } finally {
+    detailLoading.value = false;
+  }
+}
+
+function statusTone(status: number): 'danger' | 'neutral' | 'success' | 'warning' {
+  if (status >= 500) return 'danger';
+  if (status >= 400) return 'warning';
+  if (status >= 200 && status < 300) return 'success';
+  return 'neutral';
+}
+
+function formatTime(iso: string): string {
+  return iso ? dayjs(iso).format('YYYY-MM-DD HH:mm:ss') : '-';
+}
+
+function formatScopeLabel(scope: AccessLogScope): string {
+  switch (scope) {
+    case 'ANONYMOUS': {
+      return '匿名/未登录';
+    }
+    case 'CAMPUS': {
+      return '校区级';
+    }
+    case 'PLATFORM': {
+      return '平台级';
+    }
+    case 'TENANT': {
+      return '租户级';
+    }
+  }
+}
+
+watch(
+  () => campusStore.campusId,
+  () => {
+    if (!isPlatformMode.value && tenantViewMode.value === 'campus') {
+      page.value = 1;
+      void fetchList();
+    }
+  },
+);
+
+onMounted(() => {
+  void fetchList();
+});
+</script>
+
+<template>
+  <div class="p-4">
+    <KmpPageHeader :subtitle="pageSubtitle" :title="pageTitle">
+      <template #extra>
+        <Tag color="blue">{{ scopeBadgeText }}</Tag>
+        <Button :loading="loading" @click="fetchList">刷新</Button>
+      </template>
+    </KmpPageHeader>
+
+    <Alert
+      v-if="!hasPermission"
+      class="mb-4"
+      message="无权查看访问日志"
+      description="当前账号未授予访问日志查看权限，请联系管理员配置相应权限码。"
+      show-icon
+      type="warning"
+    />
+
+    <Alert
+      v-else-if="missingCampusForCampusScope"
+      class="mb-4"
+      message="请先选择校区"
+      description="当前账号为校区级访问日志查看权限，请先在页面顶部切换目标校区后再查询。"
+      show-icon
+      type="info"
+    />
+
+    <template v-else>
+      <Alert
+        v-if="errorBanner"
+        class="mb-4"
+        closable
+        :message="errorBanner"
+        show-icon
+        type="error"
+        @close="errorBanner = null"
+      />
+
+      <!-- 筛选栏 -->
+      <div class="mb-4 rounded-lg border border-border bg-card p-4">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          <Input
+            v-model:value="filters.clientIp"
+            allow-clear
+            placeholder="客户端 IP"
+            @press-enter="handleSearch"
+          />
+          <Input
+            v-model:value="filters.routePattern"
+            allow-clear
+            placeholder="接口路径 / 路由关键字"
+            @press-enter="handleSearch"
+          />
+          <Input
+            v-model:value="filters.province"
+            allow-clear
+            placeholder="来访省份（如 江苏省）"
+            @press-enter="handleSearch"
+          />
+          <Input
+            v-model:value="filters.city"
+            allow-clear
+            placeholder="来访城市（如 南京市）"
+            @press-enter="handleSearch"
+          />
+
+          <Input
+            v-if="isPlatformMode"
+            v-model:value="filters.tenantId"
+            allow-clear
+            placeholder="租户 ID"
+            @press-enter="handleSearch"
+          />
+          <Input
+            v-if="isPlatformMode || tenantViewMode === 'tenant'"
+            v-model:value="filters.campusId"
+            allow-clear
+            placeholder="校区 ID"
+            @press-enter="handleSearch"
+          />
+          <Input
+            v-if="isPlatformMode || tenantViewMode !== 'self'"
+            v-model:value="filters.accountId"
+            allow-clear
+            placeholder="账号 ID"
+            @press-enter="handleSearch"
+          />
+
+          <InputNumber
+            v-model:value="filters.httpStatus"
+            class="w-full"
+            :max="599"
+            :min="100"
+            placeholder="HTTP 状态码（如 403）"
+          />
+          <Input
+            v-model:value="filters.errorCode"
+            allow-clear
+            placeholder="业务错误码（如 10005）"
+            @press-enter="handleSearch"
+          />
+
+          <Select
+            v-if="isPlatformMode"
+            v-model:value="filters.accessScope"
+            allow-clear
+            placeholder="访问层级"
+          >
+            <SelectOption value="PLATFORM">平台级</SelectOption>
+            <SelectOption value="TENANT">租户级</SelectOption>
+            <SelectOption value="CAMPUS">校区级</SelectOption>
+            <SelectOption value="ANONYMOUS">匿名/未登录</SelectOption>
+          </Select>
+
+          <RangePicker
+            v-model:value="filters.timeRange"
+            class="md:col-span-2"
+            show-time
+          />
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <Space wrap>
+            <span class="text-sm text-muted-foreground">仅看慢请求</span>
+            <Switch v-model:checked="filters.isSlow" size="small" />
+            <template v-if="isPlatformMode">
+              <span class="ml-2 text-sm text-muted-foreground">
+                仅看疑似异常（401/403/404/越权）
+              </span>
+              <Switch v-model:checked="filters.onlySuspicious" size="small" />
+            </template>
+          </Space>
+          <Space>
+            <Button @click="handleReset">重置</Button>
+            <Button :loading="loading" type="primary" @click="handleSearch">
+              查询
+            </Button>
+          </Space>
+        </div>
+      </div>
+
+      <!-- 明细表格 -->
+      <div class="rounded-lg border border-border bg-card p-3">
+        <Table
+          :columns="columns"
+          :data-source="rows"
+          :loading="loading"
+          :pagination="{
+            current: page,
+            pageSize,
+            showSizeChanger: true,
+            showTotal: (t: number) => `共 ${t} 条`,
+            total,
+          }"
+          row-key="id"
+          :scroll="{ x: 1120 }"
+          size="small"
+          @change="handleTableChange"
+        >
+          <template #emptyText>
+            <Empty description="暂无符合条件的访问日志" />
+          </template>
+
+          <template #bodyCell="{ column, record }">
+            <template v-if="column.key === 'occurredAt'">
+              <div class="font-mono text-xs">
+                {{ formatTime(record.occurredAt) }}
+              </div>
+              <div class="truncate text-xs text-muted-foreground">
+                {{ record.requestId }}
+              </div>
+            </template>
+
+            <template v-else-if="column.key === 'clientIp'">
+              <div class="font-mono text-xs">{{ record.clientIp }}</div>
+              <div class="text-xs text-muted-foreground">
+                {{ formatRegionText(record) }}
+              </div>
+            </template>
+
+            <template v-else-if="column.key === 'endpoint'">
+              <div class="flex items-center gap-1.5">
+                <Tag :color="record.httpMethod === 'POST' ? 'orange' : 'blue'">
+                  {{ record.httpMethod }}
+                </Tag>
+                <span class="truncate font-mono text-xs" :title="record.requestUri">
+                  {{ record.routePattern || record.requestUri }}
+                </span>
+              </div>
+              <div
+                v-if="record.routePattern && record.routePattern !== record.requestUri"
+                class="truncate font-mono text-xs text-muted-foreground"
+                :title="record.requestUri"
+              >
+                {{ record.requestUri }}
+              </div>
+            </template>
+
+            <template v-else-if="column.key === 'httpStatus'">
+              <Space :size="4" wrap>
+                <KmpStatusPill
+                  :label="String(record.httpStatus)"
+                  :tone="statusTone(record.httpStatus)"
+                />
+                <Tag :color="record.isSlow ? 'red' : 'default'">
+                  {{ record.durationMs }} ms
+                </Tag>
+              </Space>
+              <div v-if="record.errorCode" class="mt-0.5 text-xs text-amber-600">
+                code: {{ record.errorCode }}
+              </div>
+            </template>
+
+            <template v-else-if="column.key === 'actor'">
+              <div class="text-xs">
+                {{ record.employeeName || (record.accountId ? `账号 #${record.accountId}` : '匿名访客') }}
+              </div>
+              <div class="text-xs text-muted-foreground">
+                {{ record.clientType }}
+              </div>
+            </template>
+
+            <template v-else-if="column.key === 'org'">
+              <div class="text-xs">
+                <Tag>{{ formatScopeLabel(record.accessScope) }}</Tag>
+                <Tag v-if="record.platformAdmin" color="purple">平台管理员</Tag>
+              </div>
+              <div class="mt-0.5 font-mono text-xs text-muted-foreground">
+                <span v-if="isPlatformMode && record.resolvedTenantId">
+                  T:{{ record.resolvedTenantId }}
+                </span>
+                <span v-if="record.campusId" class="ml-1">
+                  C:{{ record.campusId }}
+                </span>
+              </div>
+            </template>
+
+            <template v-else-if="column.key === 'action'">
+              <Button size="small" type="link" @click="openDetail(record)">
+                详情
+              </Button>
+            </template>
+          </template>
+        </Table>
+      </div>
+    </template>
+
+    <!-- 日志详情抽屉（含脱敏截断后的请求参数） -->
+    <Drawer
+      v-model:open="detailOpen"
+      :loading="detailLoading"
+      title="访问日志详情"
+      :width="640"
+    >
+      <template v-if="detailItem">
+        <Descriptions bordered :column="2" size="small">
+          <DescriptionsItem label="Request ID" :span="2">
+            <span class="font-mono text-xs">{{ detailItem.requestId }}</span>
+          </DescriptionsItem>
+          <DescriptionsItem label="访问时间">
+            {{ formatTime(detailItem.occurredAt) }}
+          </DescriptionsItem>
+          <DescriptionsItem label="耗时 / 慢请求">
+            {{ detailItem.durationMs }} ms
+            <Tag v-if="detailItem.isSlow" class="ml-1" color="red">慢请求</Tag>
+          </DescriptionsItem>
+          <DescriptionsItem label="真实 IP">
+            <span class="font-mono">{{ detailItem.clientIp }}</span>
+          </DescriptionsItem>
+          <DescriptionsItem label="IP 区域">
+            {{ formatRegionText(detailItem) }}
+          </DescriptionsItem>
+          <DescriptionsItem label="HTTP 状态">
+            <KmpStatusPill
+              :label="String(detailItem.httpStatus)"
+              :tone="statusTone(detailItem.httpStatus)"
+            />
+          </DescriptionsItem>
+          <DescriptionsItem label="业务错误码">
+            {{ detailItem.errorCode || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem label="请求路径" :span="2">
+            <span class="font-mono text-xs">
+              {{ detailItem.httpMethod }} {{ detailItem.requestUri }}
+            </span>
+          </DescriptionsItem>
+          <DescriptionsItem label="路由模板" :span="2">
+            <span class="font-mono text-xs">
+              {{ detailItem.routePattern || '-' }}
+            </span>
+          </DescriptionsItem>
+          <DescriptionsItem label="访问层级">
+            {{ formatScopeLabel(detailItem.accessScope) }}
+          </DescriptionsItem>
+          <DescriptionsItem label="终端类型">
+            {{ detailItem.clientType }}
+          </DescriptionsItem>
+          <DescriptionsItem label="账号 / 员工">
+            {{ detailItem.employeeName || '-' }}
+            <span v-if="detailItem.accountId" class="ml-1 font-mono text-xs">
+              (#{{ detailItem.accountId }})
+            </span>
+          </DescriptionsItem>
+          <DescriptionsItem label="租户 / 校区">
+            {{ detailItem.resolvedTenantId || '-' }} / {{ detailItem.campusId || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem
+            v-if="isPlatformMode && detailItem.requestedTenantId"
+            label="原始 X-Tenant-Id"
+            :span="2"
+          >
+            <span class="font-mono text-xs">{{ detailItem.requestedTenantId }}</span>
+          </DescriptionsItem>
+          <DescriptionsItem
+            v-if="isPlatformMode && detailItem.exceptionClass"
+            label="异常类名"
+            :span="2"
+          >
+            <span class="font-mono text-xs text-red-600">
+              {{ detailItem.exceptionClass }}
+            </span>
+          </DescriptionsItem>
+          <DescriptionsItem label="请求 / 响应字节" :span="2">
+            {{ detailItem.requestBytes }} B / {{ detailItem.responseBytes }} B
+          </DescriptionsItem>
+          <DescriptionsItem label="Query 参数（已脱敏）" :span="2">
+            <pre
+              class="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 font-mono text-xs"
+            >{{ detailItem.queryParams || '无' }}</pre>
+          </DescriptionsItem>
+          <DescriptionsItem label="请求体（已脱敏截断）" :span="2">
+            <pre
+              class="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 font-mono text-xs"
+            >{{ detailItem.requestBody || '无' }}</pre>
+          </DescriptionsItem>
+          <DescriptionsItem label="User-Agent" :span="2">
+            <span class="break-all text-xs">{{ detailItem.userAgent || '-' }}</span>
+          </DescriptionsItem>
+          <DescriptionsItem label="Referer" :span="2">
+            <span class="break-all text-xs">{{ detailItem.referer || '-' }}</span>
+          </DescriptionsItem>
+        </Descriptions>
+      </template>
+    </Drawer>
+  </div>
+</template>

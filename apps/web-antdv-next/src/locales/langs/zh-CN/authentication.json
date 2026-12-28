@@ -14,5 +14,7 @@
   "demoLoginHint": "点击角色直接登录体验演示数据",
   "demoLoginHintWithTenant": "点击角色直接登录 · {tenantName}",
   "demoOtherLanguages": "语言演示站",
-  "demoCurrentBadge": "当前"
+  "demoCurrentBadge": "当前",
+  "platformTitle": "KMP 智慧校务管理平台",
+  "platformDescription": "面向多校区教育机构的现代化教务、考勤与财务协同工作台"
 }

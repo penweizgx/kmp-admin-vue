@@ -1,27 +1,13 @@
 <script setup lang="ts">
 import type { ToolbarType } from './types';
 
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 
 import { preferences, usePreferences } from '@vben/preferences';
 
 import { Copyright } from '../basic/copyright';
 import AuthenticationFormView from './form.vue';
-import SloganIcon from './icons/slogan.vue';
 import Toolbar from './toolbar.vue';
-
-interface Props {
-  appName?: string;
-  logo?: string;
-  logoDark?: string;
-  pageTitle?: string;
-  pageDescription?: string;
-  sloganImage?: string;
-  toolbar?: boolean;
-  copyright?: boolean;
-  toolbarList?: ToolbarType[];
-  clickLogo?: () => void;
-}
 
 const props = withDefaults(defineProps<Props>(), {
   appName: '',
@@ -35,6 +21,21 @@ const props = withDefaults(defineProps<Props>(), {
   toolbarList: () => ['color', 'language', 'layout', 'theme'],
   clickLogo: () => {},
 });
+
+const SloganIcon = defineAsyncComponent(() => import('./icons/slogan.vue'));
+
+interface Props {
+  appName?: string;
+  logo?: string;
+  logoDark?: string;
+  pageTitle?: string;
+  pageDescription?: string;
+  sloganImage?: string;
+  toolbar?: boolean;
+  copyright?: boolean;
+  toolbarList?: ToolbarType[];
+  clickLogo?: () => void;
+}
 
 const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
   usePreferences();
@@ -117,18 +118,28 @@ const logoSrc = computed(() => {
             '-enter-x': authPanelRight,
           }"
         >
-          <template v-if="sloganImage">
-            <img
+          <slot name="slogan">
+            <template v-if="sloganImage">
+              <img
+                :alt="appName"
+                :src="sloganImage"
+                class="h-64 w-2/5 animate-float"
+              />
+            </template>
+            <SloganIcon
+              v-else
               :alt="appName"
-              :src="sloganImage"
               class="h-64 w-2/5 animate-float"
             />
-          </template>
-          <SloganIcon v-else :alt="appName" class="h-64 w-2/5 animate-float" />
-          <div class="text-1xl mt-6 font-sans text-foreground lg:text-2xl">
+          </slot>
+          <div
+            class="text-1xl mt-6 px-6 text-center font-sans text-foreground lg:text-2xl"
+          >
             {{ pageTitle }}
           </div>
-          <div class="mt-2 dark:text-muted-foreground">
+          <div
+            class="mt-2 max-w-md px-6 text-center text-muted-foreground dark:text-muted-foreground"
+          >
             {{ pageDescription }}
           </div>
         </div>

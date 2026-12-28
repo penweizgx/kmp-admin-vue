@@ -14,5 +14,7 @@
   "demoLoginHint": "역할을 클릭하여 바로 로그인하고 데모 데이터를 체험하세요",
   "demoLoginHintWithTenant": "역할을 클릭하여 바로 로그인 · {tenantName}",
   "demoOtherLanguages": "언어별 데모",
-  "demoCurrentBadge": "현재"
+  "demoCurrentBadge": "현재",
+  "platformTitle": "KMP 스마트 교무 관리 플랫폼",
+  "platformDescription": "멀티 캠퍼스 교육 기관을 위한 현대적 교무·출결·재무 협업 워크스페이스"
 }

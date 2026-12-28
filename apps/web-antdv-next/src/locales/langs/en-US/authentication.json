@@ -14,5 +14,7 @@
   "demoLoginHint": "Click a role to sign in directly",
   "demoLoginHintWithTenant": "Click a role to sign in · {tenantName}",
   "demoOtherLanguages": "Language Demos",
-  "demoCurrentBadge": "Current"
+  "demoCurrentBadge": "Current",
+  "platformTitle": "KMP Smart Campus Platform",
+  "platformDescription": "A modern collaborative workspace for academics, attendance, and finance across multi-campus schools"
 }

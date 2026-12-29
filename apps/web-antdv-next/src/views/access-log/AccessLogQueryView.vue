@@ -2,6 +2,7 @@
 import type { TableColumnsType } from 'antdv-next';
 
 import type {
+  AccessLogDrilldownFilter,
   AccessLogItem,
   AccessLogQueryParams,
   AccessLogScope,
@@ -45,9 +46,17 @@ import { KmpPageHeader, KmpStatusPill } from '#/ui2/components';
 
 defineOptions({ name: 'AccessLogQueryView' });
 
-const props = defineProps<{
-  mode: 'platform' | 'tenant';
-}>();
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    mode: 'platform' | 'tenant';
+    presetFilter?: AccessLogDrilldownFilter | null;
+  }>(),
+  {
+    embedded: false,
+    presetFilter: null,
+  },
+);
 
 const RangePicker = DatePicker.RangePicker;
 
@@ -341,6 +350,36 @@ function formatScopeLabel(scope: AccessLogScope): string {
   }
 }
 
+function applyPresetFilter(preset: AccessLogDrilldownFilter) {
+  filters.tenantId = preset.tenantId ?? '';
+  filters.campusId = preset.campusId ?? '';
+  filters.accountId = '';
+  filters.clientIp = preset.clientIp ?? '';
+  filters.province = '';
+  filters.city = '';
+  filters.routePattern = preset.routePattern ?? '';
+  filters.httpStatus = preset.httpStatus;
+  filters.errorCode = '';
+  filters.accessScope = undefined;
+  filters.isSlow = Boolean(preset.isSlow);
+  filters.onlySuspicious = Boolean(preset.onlySuspicious);
+  filters.timeRange =
+    preset.startTime && preset.endTime
+      ? [dayjs(preset.startTime), dayjs(preset.endTime)]
+      : null;
+  page.value = 1;
+  void fetchList();
+}
+
+watch(
+  () => props.presetFilter?.token,
+  () => {
+    if (props.presetFilter) {
+      applyPresetFilter(props.presetFilter);
+    }
+  },
+);
+
 watch(
   () => campusStore.campusId,
   () => {
@@ -352,13 +391,17 @@ watch(
 );
 
 onMounted(() => {
-  void fetchList();
+  if (props.presetFilter) {
+    applyPresetFilter(props.presetFilter);
+  } else {
+    void fetchList();
+  }
 });
 </script>
 
 <template>
-  <div class="p-4">
-    <KmpPageHeader :subtitle="pageSubtitle" :title="pageTitle">
+  <div :class="embedded ? '' : 'p-4'">
+    <KmpPageHeader v-if="!embedded" :subtitle="pageSubtitle" :title="pageTitle">
       <template #extra>
         <Tag color="blue">{{ scopeBadgeText }}</Tag>
         <Button :loading="loading" @click="fetchList">刷新</Button>

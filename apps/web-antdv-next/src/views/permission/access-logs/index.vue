@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import AccessLogQueryView from '#/views/access-log/AccessLogQueryView.vue';
+import AccessLogWorkbenchView from '#/views/access-log/AccessLogWorkbenchView.vue';
 
 defineOptions({ name: 'TenantAccessLogsPage' });
 </script>
 
 <template>
-  <AccessLogQueryView mode="tenant" />
+  <AccessLogWorkbenchView mode="tenant" />
 </template>

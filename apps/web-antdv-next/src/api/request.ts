@@ -37,6 +37,7 @@ import {
   isRefreshableAuthError,
   pickApiResponse,
   resolveErrorMessage,
+  resolveNetworkErrorMessage,
 } from './types';
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
@@ -192,9 +193,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // 这时**不要**把 axios 的英文 message（"Network Error"）抛给用户。
       if (!body) {
         const status = error?.response?.status;
-        message.error(
-          status ? `请求失败（HTTP ${status}）` : '网络异常，请检查网络后重试',
-        );
+        message.error(resolveNetworkErrorMessage(status));
         return;
       }
 

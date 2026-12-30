@@ -1,3 +1,5 @@
+import { preferences } from '@vben/preferences';
+
 /**
  * 后端统一返回体 `{ code, data, msg }` 与业务错误码（唯一权威定义在 `_contracts` 的 `ErrorCode`）。
  * 仅六种协议码（401/403/404/405/415/500）保留专属 HTTP 状态码，其余业务失败（含认证细节/不存在/冲突）一律 HTTP 400。
@@ -314,22 +316,76 @@ const ERROR_CODE_MESSAGES: Record<number, string> = {
   [ErrorCode.DICT_CUSTOM_ITEM_NOT_ALLOWED]: '仅业务字典允许租户新增独有项',
 };
 
+function resolveCurrentLocale(locale?: string): string {
+  return locale || preferences?.app?.locale || 'zh-CN';
+}
+
+function isChineseLocale(locale: string): boolean {
+  return locale.toLowerCase().startsWith('zh');
+}
+
+function defaultFallbackMessage(locale: string): string {
+  const normalized = locale.toLowerCase();
+  if (normalized.startsWith('ko')) {
+    return '요청에 실패했습니다. 잠시 후 다시 시도해 주세요';
+  }
+  if (normalized.startsWith('en')) {
+    return 'Request failed, please try again later';
+  }
+  return '请求失败，请稍后重试';
+}
+
 /**
- * 取错误提示文案：优先用错误码映射，其次用后端 msg，最后用兜底文案
+ * 取无统一响应体时的网络/网关错误提示（按当前语言返回）
+ */
+export function resolveNetworkErrorMessage(
+  status?: number,
+  locale?: string,
+): string {
+  const effectiveLocale = resolveCurrentLocale(locale).toLowerCase();
+  if (effectiveLocale.startsWith('ko')) {
+    return status
+      ? `요청 실패 (HTTP ${status})`
+      : '네트워크 오류가 발생했습니다. 연결을 확인한 후 다시 시도해 주세요';
+  }
+  if (effectiveLocale.startsWith('en')) {
+    return status
+      ? `Request failed (HTTP ${status})`
+      : 'Network error, please check your connection and try again';
+  }
+  return status
+    ? `请求失败（HTTP ${status}）`
+    : '网络异常，请检查网络后重试';
+}
+
+/**
+ * 取错误提示文案：
+ * - 中文环境下优先使用前端动作指引映射，其次用后端 msg，最后用兜底文案；
+ * - 非中文环境下优先使用后端按 `Accept-Language` 返回的多语言 msg，避免被前端中文映射覆盖。
  *
  * @param code 业务错误码（可能取不到，例如网关层直接断开）
  * @param msg 后端返回的 msg
  * @param fallback 兜底文案
+ * @param locale 可选语言覆盖（默认读取当前应用语言 `preferences.app.locale`）
  */
 export function resolveErrorMessage(
   code?: number,
   msg?: string,
-  fallback = '请求失败，请稍后重试',
+  fallback?: string,
+  locale?: string,
 ): string {
+  const effectiveLocale = resolveCurrentLocale(locale);
+  const trimmedMsg = msg?.trim();
+  const resolvedFallback = fallback ?? defaultFallbackMessage(effectiveLocale);
+
+  if (!isChineseLocale(effectiveLocale)) {
+    return trimmedMsg || resolvedFallback;
+  }
+
   if (typeof code === 'number' && ERROR_CODE_MESSAGES[code]) {
     return ERROR_CODE_MESSAGES[code] as string;
   }
-  return msg?.trim() || fallback;
+  return trimmedMsg || resolvedFallback;
 }
 
 /**

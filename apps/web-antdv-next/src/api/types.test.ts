@@ -5,6 +5,7 @@ import {
   isRefreshableAuthError,
   pickApiResponse,
   resolveErrorMessage,
+  resolveNetworkErrorMessage,
 } from './types';
 
 describe('错误码口径（状态码收口后：协议码的 code 等于 httpStatus）', () => {
@@ -160,5 +161,55 @@ describe('考勤业务码的默认文案', () => {
 
   it('未覆盖的业务码仍回落后端 msg', () => {
     expect(resolveErrorMessage(60_099, '自定义提示')).toBe('自定义提示');
+  });
+});
+
+describe('多语言环境下的错误提示解析', () => {
+  it('英文环境下优先返回后端多语言 msg 而不是前端中文映射', () => {
+    expect(
+      resolveErrorMessage(
+        ErrorCode.AUTHENTICATION_FAILED,
+        'Invalid phone number or password, or the account is disabled',
+        undefined,
+        'en-US',
+      ),
+    ).toBe('Invalid phone number or password, or the account is disabled');
+  });
+
+  it('韩文环境下优先返回后端多语言 msg 而不是前端中文映射', () => {
+    expect(
+      resolveErrorMessage(
+        ErrorCode.AUTHENTICATION_FAILED,
+        '휴대폰 번호 또는 비밀번호가 올바르지 않거나 계정이 비활성화되었습니다',
+        undefined,
+        'ko-KR',
+      ),
+    ).toBe('휴대폰 번호 또는 비밀번호가 올바르지 않거나 계정이 비활성화되었습니다');
+  });
+
+  it('非中文环境下缺少 msg 时返回对应语言的兜底文案', () => {
+    expect(
+      resolveErrorMessage(ErrorCode.SYSTEM_ERROR, '   ', undefined, 'en-US'),
+    ).toBe('Request failed, please try again later');
+    expect(
+      resolveErrorMessage(ErrorCode.SYSTEM_ERROR, '', undefined, 'ko-KR'),
+    ).toBe('요청에 실패했습니다. 잠시 후 다시 시도해 주세요');
+  });
+
+  it('网络与网关异常按语言返回对应提示', () => {
+    expect(resolveNetworkErrorMessage(502, 'zh-CN')).toBe('请求失败（HTTP 502）');
+    expect(resolveNetworkErrorMessage(undefined, 'zh-CN')).toBe(
+      '网络异常，请检查网络后重试',
+    );
+    expect(resolveNetworkErrorMessage(502, 'en-US')).toBe(
+      'Request failed (HTTP 502)',
+    );
+    expect(resolveNetworkErrorMessage(undefined, 'en-US')).toBe(
+      'Network error, please check your connection and try again',
+    );
+    expect(resolveNetworkErrorMessage(502, 'ko-KR')).toBe('요청 실패 (HTTP 502)');
+    expect(resolveNetworkErrorMessage(undefined, 'ko-KR')).toBe(
+      '네트워크 오류가 발생했습니다. 연결을 확인한 후 다시 시도해 주세요',
+    );
   });
 });

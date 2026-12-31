@@ -6,7 +6,7 @@
     "qrcodeLogin": "QR코드 로그인",
     "forgetPassword": "비밀번호 찾기",
     "profile": "마이페이지",
-    "selectTenant": "테넌트 선택"
+    "selectTenant": "기관 선택"
   },
   "businessMenu": {
     "academics": "학사 관리",

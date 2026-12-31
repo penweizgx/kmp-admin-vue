@@ -1,10 +1,10 @@
 {
-  "noWorkspace": "This account cannot enter any tenant yet",
-  "noWorkspaceDesc": "Sign-in succeeded, but this account has not been linked to an employee in any tenant yet. Please ask an administrator to add your account to the organization.",
+  "noWorkspace": "This account cannot enter any institution yet",
+  "noWorkspaceDesc": "Sign-in succeeded, but this account has not been linked to an employee in any institution yet. Please ask an administrator to add your account to the organization.",
   "relogin": "Back to login",
   "selectTenant": "Select institution",
   "selectTenantSubtitle": "Choose an institution. To switch later, use the account menu.",
-  "switchTenant": "Switch Tenant",
+  "switchTenant": "Switch institution",
   "passwordLengthTip": "Password must be 6-16 characters",
   "passwordSpaceTip": "Password must not contain spaces",
   "demoBadge": "Demo",

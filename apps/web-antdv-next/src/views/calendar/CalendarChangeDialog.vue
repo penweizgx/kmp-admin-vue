@@ -14,7 +14,16 @@ import type {
 
 import { computed, onScopeDispose, ref, watch } from 'vue';
 
-import { Alert, Button, Checkbox, Input, Modal, Select, Tag } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  DatePicker,
+  Input,
+  Modal,
+  Select,
+  Tag,
+} from 'antdv-next';
 
 import {
   confirmCalendarChange,
@@ -378,17 +387,44 @@ onScopeDispose(() => {
       >
         <label class="grid gap-1">
           <span>{{ $t('campusCalendar.from') }}</span>
-          <Input v-model:value="from" type="date" :disabled="busy" />
+          <DatePicker
+            :value="from || undefined"
+            class="w-full"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            :disabled="busy"
+            @update:value="
+              (value) => (from = typeof value === 'string' ? value : '')
+            "
+          />
         </label>
         <label class="grid gap-1">
           <span>{{ $t('campusCalendar.to') }}</span>
-          <Input v-model:value="to" type="date" :disabled="busy" />
+          <DatePicker
+            :value="to || undefined"
+            class="w-full"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            :disabled="busy"
+            @update:value="
+              (value) => (to = typeof value === 'string' ? value : '')
+            "
+          />
         </label>
       </div>
       <div v-else-if="!detail" class="grid gap-2">
         <label class="grid max-w-64 gap-1">
           <span>{{ $t('campusCalendar.date') }}</span>
-          <Input v-model:value="nextDate" type="date" :disabled="busy" />
+          <DatePicker
+            :value="nextDate || undefined"
+            class="w-full"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            :disabled="busy"
+            @update:value="
+              (value) => (nextDate = typeof value === 'string' ? value : '')
+            "
+          />
         </label>
         <Button
           class="w-fit"

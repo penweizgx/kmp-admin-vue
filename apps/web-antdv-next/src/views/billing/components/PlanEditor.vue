@@ -14,6 +14,7 @@ import {
   Alert,
   Button,
   Checkbox,
+  DatePicker,
   Input,
   Modal,
   Select,
@@ -287,8 +288,22 @@ async function checkReceipt(row: PreparedPlan) {
             }))
           "
       /></label>
-      <label>生效起日<Input v-model:value="startDate" type="date" /></label>
-      <label>结束日<Input v-model:value="endDate" type="date" /></label>
+      <label>生效起日<DatePicker
+          :value="startDate || undefined"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          @update:value="
+            (value) => (startDate = typeof value === 'string' ? value : '')
+          "
+      /></label>
+      <label>结束日<DatePicker
+          :value="endDate || undefined"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          @update:value="
+            (value) => (endDate = typeof value === 'string' ? value : '')
+          "
+      /></label>
     </div>
     <p v-if="!plan && !startDate" class="text-muted-foreground">
       首次配置默认使用入园日，已有方案的学生默认使用校区今天。预览会列出最终日期。
@@ -321,8 +336,24 @@ async function checkReceipt(row: PreparedPlan) {
         :key="index"
         class="billing-toolbar"
       >
-        <label>暂停开始<Input v-model:value="pause.startDate" type="date" /></label>
-        <label>暂停结束<Input v-model:value="pause.endDate" type="date" /></label>
+        <label>暂停开始<DatePicker
+            :value="pause.startDate || undefined"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            @update:value="
+              (value) =>
+                (pause.startDate = typeof value === 'string' ? value : '')
+            "
+        /></label>
+        <label>暂停结束<DatePicker
+            :value="pause.endDate || undefined"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            @update:value="
+              (value) =>
+                (pause.endDate = typeof value === 'string' ? value : '')
+            "
+        /></label>
         <Button @click="pauses.splice(index, 1)">删除暂停</Button>
       </div>
       <Button @click="pauses.push({ startDate: '', endDate: '' })">

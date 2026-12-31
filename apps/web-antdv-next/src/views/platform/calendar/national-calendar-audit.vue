@@ -7,7 +7,15 @@ import type {
 
 import { computed, onScopeDispose, ref, watch } from 'vue';
 
-import { Alert, Button, Empty, Modal, Select, Spin } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  DatePicker,
+  Empty,
+  Modal,
+  Select,
+  Spin,
+} from 'antdv-next';
 
 import { getNationalCalendarAudit } from '#/api/calendar';
 import { $t } from '#/locales';
@@ -104,10 +112,14 @@ onScopeDispose(request.invalidate);
     <form class="mb-4 flex flex-wrap items-end gap-3" @submit.prevent="search">
       <label class="flex flex-col gap-1">
         {{ $t('page.platform.calendar.columns.date') }}
-        <input
-          v-model="date"
-          type="date"
-          class="rounded border border-border bg-background p-1.5"
+        <DatePicker
+          :value="date || undefined"
+          class="w-40"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          @update:value="
+            (value) => (date = typeof value === 'string' ? value : '')
+          "
         />
       </label>
       <label class="flex flex-col gap-1">

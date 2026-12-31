@@ -7,7 +7,15 @@ import type {
 
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue';
 
-import { Alert, Button, Empty, Input, Select, Spin } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  DatePicker,
+  Empty,
+  Input,
+  Select,
+  Spin,
+} from 'antdv-next';
 
 import { getCalendarLogs } from '#/api/campus-calendar';
 import { $t } from '#/locales';
@@ -137,7 +145,15 @@ onScopeDispose(request.invalidate);
     >
       <label class="grid gap-1">
         <span>{{ $t('campusCalendar.date') }}</span>
-        <Input v-model:value="filters.date" type="date" />
+        <DatePicker
+          :value="filters.date || undefined"
+          class="w-full"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          @update:value="
+            (value) => (filters.date = typeof value === 'string' ? value : '')
+          "
+        />
       </label>
       <label class="grid gap-1">
         <span>{{ $t('campusCalendar.audit.batch') }}</span>

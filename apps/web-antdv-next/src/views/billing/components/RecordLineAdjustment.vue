@@ -7,7 +7,7 @@ import type {
 
 import { computed, ref } from 'vue';
 
-import { Alert, Button, Input, Space } from 'antdv-next';
+import { Alert, Button, DatePicker, Input, Space } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
 import { billingConflictIds } from '#/features/billing/errors';
@@ -135,11 +135,19 @@ function review() {
     </p>
     <template v-if="mode === 'coverage'">
       <label class="grid gap-2">新截止日
-        <input
-          v-model="endDate"
-          class="rounded border bg-transparent p-1"
-          type="date"
-          :min="line.startDate ?? undefined"
+        <DatePicker
+          :value="endDate || undefined"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          :disabled-date="
+            (date) =>
+              Boolean(
+                line.startDate && date.format('YYYY-MM-DD') < line.startDate,
+              )
+          "
+          @update:value="
+            (value) => (endDate = typeof value === 'string' ? value : '')
+          "
         />
       </label>
       <p>续费起日 {{ renewal ?? '—' }}</p>
@@ -151,10 +159,10 @@ function review() {
     <label class="grid gap-2">办理原因<Input v-model:value="reason" /></label>
     <Alert v-if="error" type="error" show-icon :message="error" />
     <Space>
-<Button @click="emit('cancel')">返回原明细</Button><Button type="primary" @click="review">
-核对{{ mode === 'coverage' ? '调期' : '补收' }}
-</Button>
-</Space>
+      <Button @click="emit('cancel')">返回原明细</Button><Button type="primary" @click="review">
+        核对{{ mode === 'coverage' ? '调期' : '补收' }}
+      </Button>
+    </Space>
     <BillingConfirm :command="command" />
     <Space v-if="conflictIds.length" wrap>
       <Button

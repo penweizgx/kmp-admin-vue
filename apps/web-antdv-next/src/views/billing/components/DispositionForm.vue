@@ -9,7 +9,7 @@ import type {
 
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 
-import { Alert, Button, Input, Select, Space } from 'antdv-next';
+import { Alert, Button, DatePicker, Input, Select, Space } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
 import { BILLING_ACCESS } from '#/features/billing/access';
@@ -345,11 +345,14 @@ function review() {
           />
         </label>
         <label>实退日
-          <input
-            v-model="refundDate"
-            class="rounded border bg-transparent p-1"
-            type="date"
-            :max="campus.today"
+          <DatePicker
+            :value="refundDate || undefined"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            :disabled-date="(date) => date.format('YYYY-MM-DD') > campus.today"
+            @update:value="
+              (value) => (refundDate = typeof value === 'string' ? value : '')
+            "
           />
         </label>
       </div>
@@ -418,13 +421,23 @@ function review() {
     </div>
     <div class="billing-toolbar">
       <label v-if="originalEndDate && !embedded">提前终止截止日（选填）
-        <input
-          v-model="newEndDate"
+        <DatePicker
+          :value="newEndDate || undefined"
           aria-label="提前终止截止日"
-          class="rounded border bg-transparent p-1"
-          type="date"
-          :min="startDate ?? undefined"
-          :max="originalEndDate"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          :disabled-date="
+            (date) => {
+              const day = date.format('YYYY-MM-DD');
+              return Boolean(
+                (startDate && day < startDate) ||
+                (originalEndDate && day > originalEndDate),
+              );
+            }
+          "
+          @update:value="
+            (value) => (newEndDate = typeof value === 'string' ? value : '')
+          "
         />
       </label>
       <label>处置原因<Input v-model:value="reason" aria-label="处置原因" /></label>

@@ -68,6 +68,7 @@ export const studentAttendanceGateway: StudentAttendanceGateway = {
           query.month,
           query.campusId,
           query.clazzId,
+          query.archiveVersion,
         ),
       );
     } catch (error) {

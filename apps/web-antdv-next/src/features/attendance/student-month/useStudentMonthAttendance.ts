@@ -21,6 +21,7 @@ export interface StudentAttendanceContext extends AttendanceScope {
 }
 
 export interface StudentAttendanceQuery extends AttendanceScope {
+  archiveVersion?: string;
   clazzId?: string;
   month: string;
   studentId: string;
@@ -41,6 +42,7 @@ export function useStudentMonthAttendance(
 ) {
   const request = createLatestRequest();
   const month = ref('');
+  const archiveVersion = ref<string>();
   const selectedDate = ref<string>();
   const state = shallowRef<StudentAttendanceMonthState>({ kind: 'empty' });
   let disposed = false;
@@ -67,6 +69,7 @@ export function useStudentMonthAttendance(
     const context = toValue(source);
     if (!context || !parseAttendanceMonth(month.value) || disposed) return;
     const query: StudentAttendanceQuery = {
+      archiveVersion: archiveVersion.value,
       campusId: context.campusId,
       clazzId: context.clazzId,
       month: month.value,
@@ -93,7 +96,16 @@ export function useStudentMonthAttendance(
       return;
     request.invalidate();
     month.value = parsed;
+    archiveVersion.value = undefined;
     selectedDate.value = undefined;
+    void reload();
+  }
+
+  function selectVersion(value?: string) {
+    const next = value && value !== 'LIVE' ? value : undefined;
+    if (next === archiveVersion.value || disposed || !toValue(source)) return;
+    request.invalidate();
+    archiveVersion.value = next;
     void reload();
   }
 
@@ -117,6 +129,7 @@ export function useStudentMonthAttendance(
             attendanceMonthOf(context.today) ??
             '')
           : '';
+        archiveVersion.value = undefined;
         selectedDate.value = undefined;
         state.value = { kind: 'empty' };
       }
@@ -132,5 +145,14 @@ export function useStudentMonthAttendance(
     request.invalidate();
   });
 
-  return { month, reload, selectDate, selectMonth, selectedDate, state };
+  return {
+    archiveVersion,
+    month,
+    reload,
+    selectDate,
+    selectMonth,
+    selectVersion,
+    selectedDate,
+    state,
+  };
 }

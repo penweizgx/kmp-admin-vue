@@ -37,10 +37,22 @@ export interface StudentAttendanceSummary {
   unprocessedAbsenceDays: number;
 }
 
+export interface StudentAttendanceArchiveVersion {
+  active: boolean;
+  archivedAt: string;
+  archivedByName?: string;
+  archiveVersion: string;
+  calendarDigest: string;
+}
+
 export type StudentAttendanceMonthState =
   | {
+      archiveVersion?: string;
+      archiveVersions?: StudentAttendanceArchiveVersion[];
       days: StudentAttendanceDay[];
       kind: 'ready';
+      locked?: boolean;
+      mode?: 'ARCHIVE_SNAPSHOT' | 'LIVE';
       studentName?: string;
       summary?: StudentAttendanceSummary;
     }

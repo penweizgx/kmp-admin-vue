@@ -8,7 +8,15 @@ import { computed } from 'vue';
 
 import { preferences } from '@vben/preferences';
 
-import { Alert, Button, DatePicker, Empty, Spin, Tag } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  DatePicker,
+  Empty,
+  Select,
+  Spin,
+  Tag,
+} from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { $t } from '#/locales';
@@ -21,6 +29,7 @@ import {
 } from './model';
 
 const props = defineProps<{
+  archiveVersion?: string;
   campusName?: string;
   month: string;
   selectedDate?: string;
@@ -34,7 +43,32 @@ const emit = defineEmits<{
   retry: [];
   selectDate: [date: string];
   selectMonth: [month: string];
+  selectVersion: [version?: string];
 }>();
+
+const versionOptions = computed(() => {
+  const base = [
+    { label: $t('attendance.studentMonth.liveView'), value: 'LIVE' },
+  ];
+  if (props.state.kind !== 'ready' || !props.state.archiveVersions?.length) {
+    return base;
+  }
+  return [
+    ...base,
+    ...props.state.archiveVersions.map((v) => ({
+      label: v.active
+        ? $t('attendance.studentMonth.versionActive', { v: v.archiveVersion })
+        : $t('attendance.studentMonth.versionHistory', { v: v.archiveVersion }),
+      value: v.archiveVersion,
+    })),
+  ];
+});
+
+const activeVersionMeta = computed(() => {
+  const s = props.state;
+  if (s.kind !== 'ready' || !s.archiveVersion) return undefined;
+  return s.archiveVersions?.find((v) => v.archiveVersion === s.archiveVersion);
+});
 
 const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const monthValue = computed(() => dayjs(`${props.month}-01`));
@@ -95,14 +129,25 @@ function changeMonth(_value: unknown, formattedMonth: string | string[]) {
           }}</span>
         </div>
       </div>
-      <DatePicker
-        :allow-clear="false"
-        :aria-label="$t('attendance.studentMonth.pickMonth')"
-        :value="monthValue"
-        format="YYYY-MM"
-        picker="month"
-        @change="changeMonth"
-      />
+      <div class="flex flex-wrap items-center gap-2">
+        <Select
+          v-if="versionOptions.length > 1"
+          :options="versionOptions"
+          :value="archiveVersion || 'LIVE'"
+          class="min-w-[140px]"
+          @change="
+            (val: unknown) => emit('selectVersion', String(val || 'LIVE'))
+          "
+        />
+        <DatePicker
+          :allow-clear="false"
+          :aria-label="$t('attendance.studentMonth.pickMonth')"
+          :value="monthValue"
+          format="YYYY-MM"
+          picker="month"
+          @change="changeMonth"
+        />
+      </div>
     </div>
 
     <div
@@ -137,6 +182,25 @@ function changeMonth(_value: unknown, formattedMonth: string | string[]) {
       :description="$t('attendance.studentMonth.empty')"
     />
     <template v-else>
+      <Alert
+        v-if="state.mode === 'ARCHIVE_SNAPSHOT' && state.archiveVersion"
+        :description="
+          activeVersionMeta
+            ? $t('attendance.studentMonth.snapshotMeta', {
+                by: activeVersionMeta.archivedByName || '-',
+                at: activeVersionMeta.archivedAt.slice(0, 16).replace('T', ' '),
+                digest: activeVersionMeta.calendarDigest.slice(0, 10),
+              })
+            : undefined
+        "
+        :title="
+          $t('attendance.studentMonth.snapshotBanner', {
+            v: state.archiveVersion,
+          })
+        "
+        show-icon
+        type="info"
+      />
       <div v-if="summary" class="space-y-1.5">
         <dl
           class="grid grid-cols-2 gap-px overflow-hidden rounded-md bg-border sm:grid-cols-3 lg:grid-cols-6"

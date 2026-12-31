@@ -25,6 +25,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/attendance/leave.vue'),
         meta: { title: $t('attendance.leave.title') },
       },
+      {
+        path: 'monthly',
+        name: 'AttendanceMonthly',
+        component: () => import('#/views/attendance/monthly.vue'),
+        meta: { title: $t('attendance.monthly.title') },
+      },
     ],
   },
 ];

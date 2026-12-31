@@ -88,21 +88,36 @@ export function attendanceDailyModel(
 export function attendanceStudentMonthModel(
   dto: AttendanceStudentMonth,
 ): Exclude<StudentAttendanceMonthState, { kind: 'error' | 'loading' }> {
-  if (dto.days.length === 0 && dto.authorizedRanges.length === 0)
+  if (
+    dto.days.length === 0 &&
+    dto.authorizedRanges.length === 0 &&
+    (!dto.archiveVersions || dto.archiveVersions.length === 0)
+  )
     return { kind: 'empty' };
   return {
+    archiveVersion: dto.archiveVersion ?? undefined,
+    archiveVersions: (dto.archiveVersions ?? []).map((v) => ({
+      active: v.active,
+      archivedAt: v.archivedAt,
+      archivedByName: v.archivedByName ?? undefined,
+      archiveVersion: v.archiveVersion,
+      calendarDigest: v.calendarDigest,
+    })),
     days: dto.days.map((day) => ({
-      actions: day.actions.flatMap((entry) => {
-        const action = ATTENDANCE_ACTIONS[entry.action];
-        return entry.allowed &&
-          (action === 'checkIn' ||
-            action === 'cancelCheckIn' ||
-            action === 'correct' ||
-            action === 'makeUp' ||
-            action === 'viewHistory')
-          ? [action]
-          : [];
-      }),
+      actions:
+        dto.mode === 'ARCHIVE_SNAPSHOT'
+          ? []
+          : day.actions.flatMap((entry) => {
+              const action = ATTENDANCE_ACTIONS[entry.action];
+              return entry.allowed &&
+                (action === 'checkIn' ||
+                  action === 'cancelCheckIn' ||
+                  action === 'correct' ||
+                  action === 'makeUp' ||
+                  action === 'viewHistory')
+                ? [action]
+                : [];
+            }),
       calendarLabel: day.calendarDay.remark ?? undefined,
       clazzId: day.clazzId,
       clazzName: day.clazzName,
@@ -116,6 +131,8 @@ export function attendanceStudentMonthModel(
       status: STATUSES[day.status],
     })),
     kind: 'ready',
+    locked: dto.lock?.locked ?? false,
+    mode: dto.mode ?? 'LIVE',
     studentName: dto.studentName ?? undefined,
     summary: dto.summary,
   };

@@ -9,12 +9,21 @@ import type {
   LeaveWriteReceipt,
 } from './attendance-leave-types';
 import type {
+  ArchiveBatchResult,
+  ArchiveCommandReceipt,
   AttendanceBatchResult,
   AttendanceChangeReceipt,
   AttendanceChangeRequest,
   AttendanceDailyRoster,
   AttendanceHistoryPage,
   AttendanceStudentMonth,
+  ClassMonthMatrix,
+  ClassReportDetail,
+  ClassReportPage,
+  UnlockCommandReceipt,
+  UnlockRequestPage,
+  UnlockRequestStatus,
+  UnlockRequestView,
 } from './attendance-types';
 
 import type { InlineRequestErrorConfig } from '#/api/request';
@@ -90,9 +99,11 @@ export function getAttendanceStudentMonthApi(
   month: string,
   campusId: string,
   clazzId?: string,
+  archiveVersion?: string,
 ) {
   const query = new URLSearchParams({ campusId });
   if (clazzId) query.set('clazzId', clazzId);
+  if (archiveVersion) query.set('archiveVersion', archiveVersion);
   return requestClient.get<AttendanceStudentMonth>(
     `/attendance/students/${encodeURIComponent(studentId)}/months/${encodeURIComponent(month)}?${query}`,
   );
@@ -283,6 +294,169 @@ export function registerEffectiveLeaveApi(body: {
 }) {
   return requestClient.post<LeaveWriteReceipt>(
     '/attendance/effective-leaves/register',
+    body,
+  );
+}
+
+// ── D4 学生月归档、撤销审批与班月矩阵 ──────────────────────────────────────────
+
+export function getClassMonthMatrixApi(
+  clazzId: string,
+  month: string,
+  campusId: string,
+) {
+  const query = new URLSearchParams({ campusId });
+  return requestClient.get<ClassMonthMatrix>(
+    `/attendance/clazzes/${encodeURIComponent(clazzId)}/months/${encodeURIComponent(month)}/matrix?${query}`,
+  );
+}
+
+export function archiveStudentMonthApi(
+  studentId: string,
+  month: string,
+  body: { campusId: string; commandId: string },
+) {
+  return requestClient.post<ArchiveCommandReceipt>(
+    `/attendance/students/${encodeURIComponent(studentId)}/months/${encodeURIComponent(month)}/archive`,
+    body,
+  );
+}
+
+export function batchArchiveClassMonthApi(
+  clazzId: string,
+  month: string,
+  body: { campusId: string; items: { commandId: string; studentId: string }[] },
+) {
+  return requestClient.post<ArchiveBatchResult>(
+    `/attendance/clazzes/${encodeURIComponent(clazzId)}/months/${encodeURIComponent(month)}/archive-batch`,
+    body,
+  );
+}
+
+export function createUnlockRequestApi(
+  studentId: string,
+  month: string,
+  body: {
+    archiveVersion: string;
+    campusId: string;
+    commandId: string;
+    reason: string;
+  },
+) {
+  return requestClient.post<UnlockCommandReceipt>(
+    `/attendance/students/${encodeURIComponent(studentId)}/months/${encodeURIComponent(month)}/unlock-requests/create`,
+    body,
+  );
+}
+
+export function batchCreateUnlockRequestsApi(
+  clazzId: string,
+  month: string,
+  body: {
+    campusId: string;
+    items: { archiveVersion: string; commandId: string; studentId: string }[];
+    reason: string;
+  },
+) {
+  return requestClient.post<ArchiveBatchResult>(
+    `/attendance/clazzes/${encodeURIComponent(clazzId)}/months/${encodeURIComponent(month)}/unlock-requests/batch-create`,
+    body,
+  );
+}
+
+export function listUnlockRequestsApi(params: {
+  campusId: string;
+  clazzId?: string;
+  month?: string;
+  page?: number;
+  size?: number;
+  status?: UnlockRequestStatus;
+  studentId?: string;
+}) {
+  return requestClient.get<UnlockRequestPage>(
+    withLeaveQuery('/attendance/unlock-requests', leaveQuery(params)),
+  );
+}
+
+export function getUnlockRequestApi(requestId: string, campusId: string) {
+  return requestClient.get<UnlockRequestView>(
+    withLeaveQuery(
+      `/attendance/unlock-requests/${encodeURIComponent(requestId)}`,
+      leaveQuery({ campusId }),
+    ),
+  );
+}
+
+export function approveUnlockRequestApi(
+  requestId: string,
+  body: {
+    campusId: string;
+    commandId: string;
+    expectedVersion: string;
+    reason?: null | string;
+  },
+) {
+  return requestClient.post<UnlockCommandReceipt>(
+    `/attendance/unlock-requests/${encodeURIComponent(requestId)}/approve`,
+    body,
+  );
+}
+
+export function rejectUnlockRequestApi(
+  requestId: string,
+  body: {
+    campusId: string;
+    commandId: string;
+    expectedVersion: string;
+    reason: string;
+  },
+) {
+  return requestClient.post<UnlockCommandReceipt>(
+    `/attendance/unlock-requests/${encodeURIComponent(requestId)}/reject`,
+    body,
+  );
+}
+
+// ── D5 班级归档报表与可打印冻结矩阵 ──────────────────────────────────────────
+
+export function listClassReportsApi(params: {
+  campusId: string;
+  clazzId?: string;
+  gradeLevel?: string;
+  month?: string;
+  page?: number;
+  size?: number;
+  termId?: string;
+}) {
+  return requestClient.get<ClassReportPage>(
+    withLeaveQuery('/attendance/class-reports', leaveQuery(params)),
+  );
+}
+
+export function getClassReportApi(
+  clazzId: string,
+  month: string,
+  campusId: string,
+) {
+  return requestClient.get<ClassReportDetail>(
+    withLeaveQuery(
+      `/attendance/clazzes/${encodeURIComponent(clazzId)}/months/${encodeURIComponent(month)}/report`,
+      leaveQuery({ campusId }),
+    ),
+  );
+}
+
+export function generateClassReportApi(
+  clazzId: string,
+  month: string,
+  body: {
+    campusId: string;
+    commandId: string;
+    expectedReportVersion?: null | string;
+  },
+) {
+  return requestClient.post<ClassReportDetail>(
+    `/attendance/clazzes/${encodeURIComponent(clazzId)}/months/${encodeURIComponent(month)}/report/generate`,
     body,
   );
 }

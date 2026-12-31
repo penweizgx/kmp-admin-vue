@@ -142,6 +142,7 @@ function saved() {
     </Alert>
     <StudentMonthAttendance
       v-else-if="query"
+      :archive-version="month.archiveVersion.value"
       :month="month.month.value"
       :selected-date="month.selectedDate.value"
       :state="month.state.value"
@@ -150,6 +151,7 @@ function saved() {
       @retry="month.reload()"
       @select-date="month.selectDate"
       @select-month="month.selectMonth"
+      @select-version="month.selectVersion"
     />
     <Alert
       v-else

@@ -9,6 +9,12 @@ export const ATTENDANCE_ACCESS_CODES = {
   leaveDecide: 'attendance:leave:decide',
   /** 直接登记、调整、销假、拆分、作废（D3 首批只有直接登记交付）。 */
   leaveManage: 'attendance:leave:manage',
+  monthRead: 'attendance:month:read',
+  monthArchive: 'attendance:month:archive',
+  monthRequestUnlock: 'attendance:month:request-unlock',
+  monthDecideUnlock: 'attendance:month:decide-unlock',
+  reportRead: 'attendance:report:read',
+  reportGenerate: 'attendance:report:generate',
   manage: 'attendance:day:manage',
   scope: 'attendance:scope:read',
   student: 'attendance:student:read',

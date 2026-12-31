@@ -20,7 +20,7 @@ const menuOrder = [
   {
     icon: 'lucide:calendar-check',
     key: 'attendance',
-    paths: ['/attendance/daily', '/attendance/leave'],
+    paths: ['/attendance/daily', '/attendance/leave', '/attendance/monthly'],
   },
   {
     icon: 'lucide:receipt-text',

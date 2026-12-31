@@ -75,6 +75,7 @@ function isItemActive(path: string): boolean {
 const LEAF_ICON_MAP: Record<string, string> = {
   '/attendance/daily': 'lucide:calendar-check',
   '/attendance/leave': 'lucide:calendar-off',
+  '/attendance/monthly': 'lucide:calendar-range',
   '/billing/charge': 'lucide:wallet',
   '/billing/deposits': 'lucide:piggy-bank',
   '/billing/monthly': 'lucide:calculator',

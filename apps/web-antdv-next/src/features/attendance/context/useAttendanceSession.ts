@@ -49,6 +49,24 @@ export function useAttendanceSession() {
     canManageLeave: computed(() =>
       codes.value.includes(ATTENDANCE_ACCESS_CODES.leaveManage),
     ),
+    canReadMonth: computed(() =>
+      codes.value.includes(ATTENDANCE_ACCESS_CODES.monthRead),
+    ),
+    canArchiveMonth: computed(() =>
+      codes.value.includes(ATTENDANCE_ACCESS_CODES.monthArchive),
+    ),
+    canRequestUnlock: computed(() =>
+      codes.value.includes(ATTENDANCE_ACCESS_CODES.monthRequestUnlock),
+    ),
+    canDecideUnlock: computed(() =>
+      codes.value.includes(ATTENDANCE_ACCESS_CODES.monthDecideUnlock),
+    ),
+    canReadReport: computed(() =>
+      codes.value.includes(ATTENDANCE_ACCESS_CODES.reportRead),
+    ),
+    canGenerateReport: computed(() =>
+      codes.value.includes(ATTENDANCE_ACCESS_CODES.reportGenerate),
+    ),
     denied: computed(
       () =>
         Boolean(accessStore.currentTenantId) &&

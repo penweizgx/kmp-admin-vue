@@ -44,6 +44,8 @@ export function availableBusinessPaths(access: BusinessMenuAccess) {
         '/attendance/daily',
       tenantCodes.includes(ATTENDANCE_ACCESS_CODES.leaveRead) &&
         '/attendance/leave',
+      tenantCodes.includes(ATTENDANCE_ACCESS_CODES.monthRead) &&
+        '/attendance/monthly',
       tenantCodes.includes(CLAZZ_ACCESS_CODES.readClazz) && '/clazz/list',
       tenantCodes.includes(CLAZZ_ACCESS_CODES.readTerm) && '/clazz/term',
       Object.values(CALENDAR_PERMISSIONS).some((code) =>

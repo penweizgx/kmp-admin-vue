@@ -18,6 +18,7 @@
 - 代码放置优先级：单应用业务放 `apps/<app>/src`；可复用业务无关能力放 `packages/effects`；框架机制放 `packages/@core`；跨应用状态放 `packages/stores`。
 - `#/*` 只在 `apps/web-antdv-next` 内可用；`packages/**` 必须用 `@vben/<包名>` 或相对路径。第三方版本写 workspace catalog，不直接写版本号。
 - 接口统一返回 `{ code, data, msg }`：`2xx` 取 `data`；`401` 仅表示无凭据/令牌非法或过期；`403` 表示无权限；`404` 表示路径无端点；`5xx` 表示系统故障；其余业务失败通常是 `400`，必须按业务 `code` 处理，不要解析 `msg`。
+- 国际化覆盖 `zh-CN`、`en-US`、`ko-KR`（新增语言与维护清单见 [docs/I18N.md](../docs/frontend/I18N.md)）：新增或调整页面、组件、交互提示与网络兜底文案时必须同步维护三语语言包（`apps/web-antdv-next/src/locales/langs/{zh-CN,en-US,ko-KR}/`）；请求统一携带 `Accept-Language`，非中文环境下错误处理（`resolveErrorMessage`）优先展示后端返回的多语言 `msg`，禁止用硬编码中文覆盖后端国际化提示。
 - 租户不在令牌里。租户级请求带 `X-Tenant-Id`；`/api/auth/**`、`/api/onboarding*`、`/api/tenants*` 是平台级端点，不能带租户头。登录/刷新返回的 `workspaces` 必须分别处理 0、1、多条分支。
 - refresh token 会轮换：刷新成功后必须保存新的 access/refresh token。
 - 新增错误码映射、分支判定、store 行为等纯逻辑要补用例；Vitest 用例标题不能以大写字母开头。

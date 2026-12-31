@@ -20,6 +20,7 @@ export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname);
   const useMock = env.VITE_NITRO_MOCK === 'true';
   const apiTarget = env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8080';
+  const aiTarget = env.VITE_AI_PROXY_TARGET || 'http://127.0.0.1:8090';
 
   return {
     application: {},
@@ -67,6 +68,11 @@ export default defineConfig(async ({ mode }) => {
         // 允许本地通过 /etc/hosts 映射 td<tenantId>.doixiao.com 访问开发服务器
         allowedHosts: ['.doixiao.com'],
         proxy: {
+          // 必须排在 /api 之前，优先将 /api/ai/** 转发到独立的 kmp-ai 服务
+          '/api/ai': {
+            changeOrigin: true,
+            target: aiTarget,
+          },
           '/api': useMock
             ? {
                 changeOrigin: true,

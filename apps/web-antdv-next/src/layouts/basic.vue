@@ -14,6 +14,7 @@ import { Button, Modal } from 'antdv-next';
 
 import { maskPhone } from '#/api/employee-utils';
 import { requestClient } from '#/api/request';
+import { AiAssistantDrawer } from '#/features/ai-assistant';
 import { $t } from '#/locales';
 import { useAuthStore, useDictStore } from '#/store';
 import { useCampusStore } from '#/store/campus';
@@ -197,7 +198,10 @@ watch(
       <BusinessBreadcrumb />
     </template>
     <template #header-right-5>
-      <KmpCommandPalette />
+      <div class="flex items-center gap-2">
+        <KmpCommandPalette />
+        <AiAssistantDrawer />
+      </div>
     </template>
     <template v-if="needsSelection" #empty-content>
       <section

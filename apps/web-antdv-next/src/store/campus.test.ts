@@ -67,7 +67,7 @@ describe('顶部校区', () => {
       '/enrollment/students',
       '/attendance/daily',
       '/staffing/employees',
-      '/org/calendar/v2',
+      '/org/calendar',
       '/billing/campuses',
     ])
       expect(needsCampus(url)).toBe(true);

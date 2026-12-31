@@ -10,7 +10,7 @@ import type { InlineRequestErrorConfig } from './request';
 
 import { requestClient } from './request';
 
-const CALENDAR = '/org/calendar/v2';
+const CALENDAR = '/org/calendar';
 
 export type CalendarWeekday = CalendarDateFact['weekday'];
 

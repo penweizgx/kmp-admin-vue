@@ -82,7 +82,7 @@ export const ErrorCode = {
   // ── 20xxx org-structure ────────────────────────────────────────────────
   ORG_NODE_NOT_FOUND: 20_001,
   CLAZZ_NOT_FOUND: 20_002,
-  CALENDAR_OVERRIDE_CONFLICT: 20_003,
+  // 20_003 `CALENDAR_OVERRIDE_CONFLICT` 已随旧版日历下线退役，按「只追加、不重排、不复用」规则永久留空。
   /** 班级 V3：学期不存在 */
   ACADEMIC_TERM_NOT_FOUND: 20_004,
   // 20_005 `CLAZZ_GROUP_NOT_FOUND` / 20_006 `CLAZZ_PERIOD_NOT_FOUND` 已于 2026-10-05 清理：
@@ -312,7 +312,8 @@ const ERROR_CODE_MESSAGES: Record<number, string> = {
   [ErrorCode.DICT_ITEM_ALREADY_EXISTS]: '该字典项编码已存在',
   [ErrorCode.SYSTEM_DICT_READ_ONLY_STRUCTURE]:
     '系统字典不允许新增/删除字典项或停用系统枚举码',
-  [ErrorCode.DICT_LOCALE_INVALID]: '语言标识格式不合法（请使用如 zh-CN / en-US / ja-JP）',
+  [ErrorCode.DICT_LOCALE_INVALID]:
+    '语言标识格式不合法（请使用如 zh-CN / en-US / ja-JP）',
   [ErrorCode.DICT_CUSTOM_ITEM_NOT_ALLOWED]: '仅业务字典允许租户新增独有项',
 };
 
@@ -353,9 +354,7 @@ export function resolveNetworkErrorMessage(
       ? `Request failed (HTTP ${status})`
       : 'Network error, please check your connection and try again';
   }
-  return status
-    ? `请求失败（HTTP ${status}）`
-    : '网络异常，请检查网络后重试';
+  return status ? `请求失败（HTTP ${status}）` : '网络异常，请检查网络后重试';
 }
 
 /**

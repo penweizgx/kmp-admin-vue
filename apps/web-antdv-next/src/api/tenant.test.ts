@@ -78,7 +78,7 @@ describe('isPlatformRequest（平台级端点不附加 X-Tenant-Id）', () => {
     expect(
       shouldAttachTenantHeader({
         currentTenantId,
-        url: '/org/calendar/v2/national/years/2026',
+        url: '/org/calendar/national/years/2026',
       }),
     ).toBe(true);
   });
@@ -86,7 +86,7 @@ describe('isPlatformRequest（平台级端点不附加 X-Tenant-Id）', () => {
   it('租户级端点是租户级：组织、员工、考勤都要带租户头', () => {
     expect(isPlatformRequest('/org/nodes/100000100002')).toBe(false);
     expect(isPlatformRequest('/staffing/employees')).toBe(false);
-    expect(isPlatformRequest('/org/calendar/campuses/1/months/2026-09')).toBe(
+    expect(isPlatformRequest('/org/calendar/campuses/1/days/2026-09-01')).toBe(
       false,
     );
   });

@@ -3,9 +3,13 @@ import type { TableColumnsType } from 'antdv-next';
 
 import type {
   AccessLogDrilldownFilter,
+  AccessLogIssueItem,
+  AccessLogIssueMatch,
   AccessLogItem,
   AccessLogQueryParams,
   AccessLogScope,
+  GitHubIssueFeatureConfig,
+  LogIssueActionMode,
 } from '#/api/access-log';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
@@ -20,24 +24,34 @@ import {
   DescriptionsItem,
   Drawer,
   Empty,
+  Form,
+  FormItem,
   Input,
   InputNumber,
+  message,
+  Modal,
+  Radio,
+  RadioGroup,
   Select,
   SelectOption,
   Space,
   Switch,
   Table,
   Tag,
+  TextArea,
 } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import {
   ACCESS_LOG_PERMISSIONS,
+  createIssueFromAccessLogApi,
   formatRegionText,
+  getGitHubIssueConfigApi,
   getPlatformAccessLogDetailApi,
   getTenantAccessLogDetailApi,
   listPlatformAccessLogsApi,
   listTenantAccessLogsApi,
+  matchAccessLogIssueApi,
   resolveTenantAccessLogViewMode,
 } from '#/api/access-log';
 import { pickApiResponse, resolveErrorMessage } from '#/api/types';
@@ -87,6 +101,101 @@ const missingCampusForCampusScope = computed(
     tenantViewMode.value === 'campus' &&
     !campusStore.campusId,
 );
+
+const canCreateIssue = computed(
+  () =>
+    isPlatformMode.value &&
+    (accessStore.platformAccessCodes.includes(
+      ACCESS_LOG_PERMISSIONS.PLATFORM_ISSUE_CREATE,
+    ) ||
+      accessStore.accessCodes.includes(
+        ACCESS_LOG_PERMISSIONS.PLATFORM_ISSUE_CREATE,
+      )),
+);
+
+const issueConfig = ref<GitHubIssueFeatureConfig>({
+  allowedRepos: [],
+  defaultRepo: '',
+  enabled: false,
+});
+const issueModalOpen = ref(false);
+const issueMatchLoading = ref(false);
+const issueSubmitting = ref(false);
+const issueTargetLog = ref<AccessLogItem | null>(null);
+const issueMatch = ref<AccessLogIssueMatch | null>(null);
+const issueCreatedResult = ref<AccessLogIssueItem | null>(null);
+const issueForm = reactive({
+  actionMode: 'CREATE_NEW' as LogIssueActionMode,
+  issueType: 'bug',
+  note: '',
+  priority: 'P1',
+  repoFullName: '',
+  title: '',
+});
+
+async function loadIssueConfig() {
+  if (!isPlatformMode.value || !hasPermission.value) return;
+  try {
+    issueConfig.value = await getGitHubIssueConfigApi();
+  } catch {
+    // 忽略配置拉取异常
+  }
+}
+
+async function openIssueModal(record: AccessLogItem) {
+  issueTargetLog.value = record;
+  issueCreatedResult.value = null;
+  issueMatch.value = null;
+  issueForm.actionMode = 'CREATE_NEW';
+  issueForm.issueType = 'bug';
+  issueForm.priority = record.httpStatus >= 500 ? 'P0' : 'P1';
+  issueForm.note = '';
+  issueForm.repoFullName = issueConfig.value.defaultRepo || '';
+  issueForm.title = `[HTTP ${record.httpStatus}] ${record.httpMethod} ${record.routePattern || record.requestUri}`;
+  issueModalOpen.value = true;
+  issueMatchLoading.value = true;
+  try {
+    const matched = await matchAccessLogIssueApi(record.id);
+    issueMatch.value = matched;
+    issueForm.title = matched.suggestedTitle;
+    if (matched.existingOpenIssue) {
+      issueForm.actionMode = 'COMMENT_EXISTING';
+    }
+  } catch {
+    // 查重失败时降级允许直接新建
+  } finally {
+    issueMatchLoading.value = false;
+  }
+}
+
+async function handleSubmitLogIssue() {
+  if (!issueTargetLog.value) return;
+  issueSubmitting.value = true;
+  try {
+    const res = await createIssueFromAccessLogApi(issueTargetLog.value.id, {
+      actionMode: issueForm.actionMode,
+      issueType: issueForm.issueType,
+      note: issueForm.note.trim() || undefined,
+      priority: issueForm.priority || undefined,
+      repoFullName: issueForm.repoFullName || issueConfig.value.defaultRepo,
+      targetIssueRecordId: issueMatch.value?.existingOpenIssue?.id,
+      title: issueForm.title.trim() || undefined,
+    });
+    issueCreatedResult.value = res;
+    message.success(
+      issueForm.actionMode === 'COMMENT_EXISTING'
+        ? `已向 Issue #${res.issueNumber} 追加复现评论`
+        : `已创建 GitHub Issue #${res.issueNumber}`,
+    );
+  } catch (error) {
+    const apiResp = pickApiResponse(error);
+    message.error(
+      resolveErrorMessage(apiResp?.code, apiResp?.msg || '提交 GitHub Issue 失败'),
+    );
+  } finally {
+    issueSubmitting.value = false;
+  }
+}
 
 const pageTitle = computed(() =>
   isPlatformMode.value ? '平台访问日志' : '访问日志查询',
@@ -391,6 +500,7 @@ watch(
 );
 
 onMounted(() => {
+  void loadIssueConfig();
   if (props.presetFilter) {
     applyPresetFilter(props.presetFilter);
   } else {
@@ -637,9 +747,19 @@ onMounted(() => {
             </template>
 
             <template v-else-if="column.key === 'action'">
-              <Button size="small" type="link" @click="openDetail(record)">
-                详情
-              </Button>
+              <Space :size="4">
+                <Button size="small" type="link" @click="openDetail(record)">
+                  详情
+                </Button>
+                <Button
+                  v-if="canCreateIssue"
+                  size="small"
+                  type="link"
+                  @click="openIssueModal(record)"
+                >
+                  转 Issue
+                </Button>
+              </Space>
             </template>
           </template>
         </Table>
@@ -651,8 +771,13 @@ onMounted(() => {
       v-model:open="detailOpen"
       :loading="detailLoading"
       title="访问日志详情"
-      :width="640"
+      :width="660"
     >
+      <template v-if="canCreateIssue && detailItem" #extra>
+        <Button size="small" type="primary" @click="openIssueModal(detailItem)">
+          转为 GitHub Issue
+        </Button>
+      </template>
       <template v-if="detailItem">
         <Descriptions bordered :column="2" size="small">
           <DescriptionsItem label="Request ID" :span="2">
@@ -721,6 +846,24 @@ onMounted(() => {
               {{ detailItem.exceptionClass }}
             </span>
           </DescriptionsItem>
+          <DescriptionsItem
+            v-if="isPlatformMode && detailItem.exceptionMessage"
+            label="异常消息"
+            :span="2"
+          >
+            <span class="break-all font-mono text-xs text-red-600">
+              {{ detailItem.exceptionMessage }}
+            </span>
+          </DescriptionsItem>
+          <DescriptionsItem
+            v-if="isPlatformMode && detailItem.exceptionStack"
+            label="精简堆栈"
+            :span="2"
+          >
+            <pre
+              class="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 font-mono text-xs"
+            >{{ detailItem.exceptionStack }}</pre>
+          </DescriptionsItem>
           <DescriptionsItem label="请求 / 响应字节" :span="2">
             {{ detailItem.requestBytes }} B / {{ detailItem.responseBytes }} B
           </DescriptionsItem>
@@ -743,5 +886,119 @@ onMounted(() => {
         </Descriptions>
       </template>
     </Drawer>
+
+    <!-- 异常日志一键转 GitHub Issue 弹窗 -->
+    <Modal
+      v-model:open="issueModalOpen"
+      :confirm-loading="issueSubmitting"
+      :ok-button-props="{ disabled: !issueConfig.enabled || issueMatchLoading }"
+      :ok-text="issueForm.actionMode === 'COMMENT_EXISTING' ? '追加复现评论' : '创建 GitHub Issue'"
+      title="异常日志转为 GitHub Issue"
+      :width="600"
+      @ok="handleSubmitLogIssue"
+    >
+      <Alert
+        v-if="!issueConfig.enabled"
+        class="mb-3"
+        description="后端尚未启用 GitHub App 对接（KMPC_GITHUB_ISSUE_ENABLED=false），请先在后端环境变量中配置 App ID、Installation ID 与私钥。"
+        message="GitHub 对接未启用"
+        show-icon
+        type="warning"
+      />
+
+      <Alert
+        v-if="issueCreatedResult"
+        class="mb-3"
+        message="提交成功"
+        show-icon
+        type="success"
+      >
+        <template #description>
+          已同步至 GitHub：
+          <a
+            class="font-medium text-primary underline"
+            :href="issueCreatedResult.issueUrl"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {{ issueCreatedResult.repoFullName }}#{{ issueCreatedResult.issueNumber }}
+          </a>
+        </template>
+      </Alert>
+
+      <Alert
+        v-if="issueMatch?.existingOpenIssue"
+        class="mb-3"
+        message="检测到同指纹异常已有处理中的 Issue"
+        show-icon
+        type="info"
+      >
+        <template #description>
+          已有 OPEN 单：
+          <a
+            class="font-medium text-primary underline"
+            :href="issueMatch.existingOpenIssue.issueUrl"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {{ issueMatch.existingOpenIssue.repoFullName }}#{{ issueMatch.existingOpenIssue.issueNumber }}
+            {{ issueMatch.existingOpenIssue.issueTitle }}
+          </a>
+          （已关联 {{ issueMatch.existingOpenIssue.occurrenceCount }} 次）。建议直接追加复现评论避免重复建单。
+        </template>
+      </Alert>
+
+      <Form layout="vertical">
+        <FormItem v-if="issueMatch?.existingOpenIssue" label="提交方式">
+          <RadioGroup v-model:value="issueForm.actionMode">
+            <Radio value="COMMENT_EXISTING">往已有 Issue 追加复现评论（推荐）</Radio>
+            <Radio value="CREATE_NEW">忽略重复，新建独立 Issue</Radio>
+          </RadioGroup>
+        </FormItem>
+
+        <template v-if="issueForm.actionMode === 'CREATE_NEW'">
+          <FormItem label="目标仓库" required>
+            <Select v-model:value="issueForm.repoFullName">
+              <SelectOption
+                v-for="repo in issueConfig.allowedRepos"
+                :key="repo"
+                :value="repo"
+              >
+                {{ repo }}
+              </SelectOption>
+            </Select>
+          </FormItem>
+
+          <div class="grid grid-cols-2 gap-3">
+            <FormItem label="问题类型">
+              <Select v-model:value="issueForm.issueType">
+                <SelectOption value="bug">Bug 缺陷（bug）</SelectOption>
+                <SelectOption value="enhancement">优化建议（enhancement）</SelectOption>
+                <SelectOption value="question">排查咨询（question）</SelectOption>
+              </Select>
+            </FormItem>
+            <FormItem label="优先级">
+              <Select v-model:value="issueForm.priority" allow-clear>
+                <SelectOption value="P0">P0（阻断/紧急）</SelectOption>
+                <SelectOption value="P1">P1（高）</SelectOption>
+                <SelectOption value="P2">P2（中/低）</SelectOption>
+              </Select>
+            </FormItem>
+          </div>
+
+          <FormItem label="Issue 标题" required>
+            <Input v-model:value="issueForm.title" :maxlength="200" />
+          </FormItem>
+        </template>
+
+        <FormItem label="补充说明（可选，将与脱敏请求上下文及精简堆栈一同提交）">
+          <TextArea
+            v-model:value="issueForm.note"
+            placeholder="可补充复现背景、影响租户范围或排查线索"
+            :rows="4"
+          />
+        </FormItem>
+      </Form>
+    </Modal>
   </div>
 </template>

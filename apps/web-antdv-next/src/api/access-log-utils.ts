@@ -1,5 +1,6 @@
 /** 访问日志权限码常量（与后端 AccessLogPermissions 一致） */
 export const ACCESS_LOG_PERMISSIONS = {
+  PLATFORM_ISSUE_CREATE: 'platform:access-log:issue-create',
   PLATFORM_READ: 'platform:access-log:read',
   SCOPE_CAMPUS: 'access-log:scope:campus',
   SCOPE_TENANT: 'access-log:scope:tenant',
@@ -29,6 +30,8 @@ export interface AccessLogItem {
   employeeName: null | string;
   errorCode: null | string;
   exceptionClass: null | string;
+  exceptionMessage?: null | string;
+  exceptionStack?: null | string;
   host: null | string;
   httpMethod: string;
   httpStatus: number;
@@ -140,6 +143,79 @@ export function buildAccessLogQueryParams(
     }
   }
   return out;
+}
+
+export type IssueSourceType = 'ACCESS_LOG' | 'MANUAL';
+export type IssueState = 'CLOSED' | 'OPEN';
+export type LogIssueActionMode = 'COMMENT_EXISTING' | 'CREATE_NEW';
+
+export interface GitHubIssueFeatureConfig {
+  allowedRepos: string[];
+  defaultRepo: string;
+  enabled: boolean;
+}
+
+export interface AccessLogIssueItem {
+  accessLogId: null | string;
+  createdAt: string;
+  createdByAccountId: null | string;
+  fingerprint: null | string;
+  id: string;
+  issueNumber: number;
+  issueState: IssueState;
+  issueTitle: string;
+  issueType: string;
+  issueUrl: string;
+  labels: string[];
+  lastSyncedAt: null | string;
+  occurrenceCount: number;
+  priority: null | string;
+  repoFullName: string;
+  requestId: null | string;
+  sourceType: IssueSourceType;
+  updatedAt: string;
+}
+
+export interface AccessLogIssuePageResponse {
+  items: AccessLogIssueItem[];
+  page: number;
+  size: number;
+  total: number | string;
+}
+
+export interface AccessLogIssueMatch {
+  accessLogId: string;
+  existingOpenIssue: AccessLogIssueItem | null;
+  fingerprint: string;
+  logBoundIssue: AccessLogIssueItem | null;
+  suggestedTitle: string;
+}
+
+export interface CreateIssueFromLogPayload {
+  actionMode: LogIssueActionMode;
+  issueType?: string;
+  labels?: string[];
+  note?: string;
+  priority?: string;
+  repoFullName?: string;
+  targetIssueRecordId?: string;
+  title?: string;
+}
+
+export interface CreateManualIssuePayload {
+  description: string;
+  issueType: string;
+  labels?: string[];
+  priority?: string;
+  repoFullName: string;
+  requestId?: string;
+  title: string;
+}
+
+export function normalizeIssueTotal(total: number | string | undefined): number {
+  if (typeof total === 'number') return total;
+  const parsed = Number.parseInt(String(total ?? '0'), 10);
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 /** 格式化 IP 地理区域展示文本。 */

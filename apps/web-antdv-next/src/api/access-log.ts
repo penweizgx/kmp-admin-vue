@@ -1,4 +1,7 @@
 import type {
+  AccessLogIssueItem,
+  AccessLogIssueMatch,
+  AccessLogIssuePageResponse,
   AccessLogItem,
   AccessLogOverview,
   AccessLogOverviewParams,
@@ -8,6 +11,11 @@ import type {
   ApiMetricItem,
   ApiMetricItemRaw,
   ApiMetricsParams,
+  CreateIssueFromLogPayload,
+  CreateManualIssuePayload,
+  GitHubIssueFeatureConfig,
+  IssueSourceType,
+  IssueState,
   NormalizedAccessLogPage,
   SecurityAlertsParams,
   SecurityAlertsSummary,
@@ -19,6 +27,7 @@ import {
   normalizeAccessLogOverview,
   normalizeAccessLogPage,
   normalizeApiMetricItem,
+  normalizeIssueTotal,
   normalizeSecurityAlertsSummary,
 } from './access-log-utils';
 import { requestClient } from './request';
@@ -112,4 +121,73 @@ export async function getTenantAccessLogOverviewApi(
     },
   );
   return normalizeAccessLogOverview(res);
+}
+
+/** 运营平台：获取 GitHub Issue 功能配置与可选仓库白名单 */
+export async function getGitHubIssueConfigApi(): Promise<GitHubIssueFeatureConfig> {
+  return requestClient.get<GitHubIssueFeatureConfig>('/platform/issues/config');
+}
+
+/** 运营平台：分页查询 Issue 台账 */
+export async function listPlatformIssuesApi(params: {
+  issueState?: IssueState;
+  keyword?: string;
+  page?: number;
+  repoFullName?: string;
+  size?: number;
+  sourceType?: IssueSourceType;
+}): Promise<{ items: AccessLogIssueItem[]; page: number; size: number; total: number }> {
+  const cleanParams: Record<string, number | string> = {};
+  if (params.sourceType) cleanParams.sourceType = params.sourceType;
+  if (params.repoFullName?.trim()) cleanParams.repoFullName = params.repoFullName.trim();
+  if (params.issueState) cleanParams.issueState = params.issueState;
+  if (params.keyword?.trim()) cleanParams.keyword = params.keyword.trim();
+  cleanParams.page = params.page ?? 1;
+  cleanParams.size = params.size ?? 20;
+  const res = await requestClient.get<AccessLogIssuePageResponse>(
+    '/platform/issues',
+    { params: cleanParams },
+  );
+  return {
+    items: res.items ?? [],
+    page: res.page ?? 1,
+    size: res.size ?? 20,
+    total: normalizeIssueTotal(res.total),
+  };
+}
+
+/** 运营平台：查询单条异常日志指纹匹配到的已有 OPEN Issue */
+export async function matchAccessLogIssueApi(
+  accessLogId: string,
+): Promise<AccessLogIssueMatch> {
+  return requestClient.get<AccessLogIssueMatch>(
+    `/platform/access-logs/${accessLogId}/issue-match`,
+  );
+}
+
+/** 运营平台：从访问日志一键创建 Issue 或向已有 OPEN Issue 追加复现评论 */
+export async function createIssueFromAccessLogApi(
+  accessLogId: string,
+  payload: CreateIssueFromLogPayload,
+): Promise<AccessLogIssueItem> {
+  return requestClient.post<AccessLogIssueItem>(
+    `/platform/access-logs/${accessLogId}/issue`,
+    payload,
+  );
+}
+
+/** 运营平台：人工独立录入 Bug / 问题反馈到 GitHub Issue */
+export async function createManualIssueApi(
+  payload: CreateManualIssuePayload,
+): Promise<AccessLogIssueItem> {
+  return requestClient.post<AccessLogIssueItem>('/platform/issues', payload);
+}
+
+/** 运营平台：按需刷新指定 Issue 在 GitHub 上的最新状态 */
+export async function syncPlatformIssueStateApi(
+  recordId: string,
+): Promise<AccessLogIssueItem> {
+  return requestClient.post<AccessLogIssueItem>(
+    `/platform/issues/${recordId}/sync`,
+  );
 }

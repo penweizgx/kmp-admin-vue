@@ -1124,6 +1124,7 @@
   "platform": {
     "title": "平台管理",
     "accessLogs": "访问日志",
+    "issues": "问题反馈",
     "calendar": {
       "title": "节日安排",
       "year": "年份",

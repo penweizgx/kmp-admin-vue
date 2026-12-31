@@ -1124,6 +1124,7 @@
   "platform": {
     "title": "플랫폼 관리",
     "accessLogs": "접속 로그",
+    "issues": "이슈 피드백",
     "calendar": {
       "title": "공휴일 일정",
       "year": "연도",

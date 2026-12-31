@@ -68,8 +68,14 @@ describe('权限管理菜单', () => {
     expect(group?.path).toBe('/permission');
 
     const children = group?.children ?? [];
-    expect(children.map((child) => child.name)).toEqual(['PermissionRoles']);
-    expect(children.map((child) => child.path)).toEqual(['roles']);
+    expect(children.map((child) => child.name)).toEqual([
+      'PermissionRoles',
+      'PermissionAccessLogs',
+    ]);
+    expect(children.map((child) => child.path)).toEqual([
+      'roles',
+      'access-logs',
+    ]);
 
     // 旧 URL 直接消失：不做 redirect、也不留 hideInMenu 的兼容路由
     const fullPaths = children.map((child) => `${group?.path}/${child.path}`);

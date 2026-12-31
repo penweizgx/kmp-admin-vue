@@ -153,6 +153,19 @@ describe('isPlatformRequest（平台级端点不附加 X-Tenant-Id）', () => {
     expect(
       shouldAttachTenantHeader({
         currentTenantId,
+        url: '/api/platform/issues',
+      }),
+    ).toBe(false);
+    expect(
+      shouldAttachTenantHeader({
+        currentTenantId,
+        url: '/api/platform/issues/1/sync',
+      }),
+    ).toBe(false);
+    expect(isPlatformRequest('/platform/issues-extra')).toBe(false);
+    expect(
+      shouldAttachTenantHeader({
+        currentTenantId,
         url: '/access-logs',
       }),
     ).toBe(true);
@@ -168,6 +181,7 @@ describe('isPlatformRequest（平台级端点不附加 X-Tenant-Id）', () => {
       '/platform/calendar',
       '/platform/dictionaries',
       '/platform/access-logs',
+      '/platform/issues',
     ]);
   });
 });

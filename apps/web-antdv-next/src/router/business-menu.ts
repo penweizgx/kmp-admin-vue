@@ -57,6 +57,7 @@ const menuOrder = [
       '/platform/calendar',
       '/platform/dictionaries',
       '/platform/access-logs',
+      '/platform/issues',
     ],
   },
 ] as const;

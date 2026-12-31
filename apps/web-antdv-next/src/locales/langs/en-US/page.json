@@ -1124,6 +1124,7 @@
   "platform": {
     "title": "Platform",
     "accessLogs": "Access Logs",
+    "issues": "Issue Feedback",
     "calendar": {
       "title": "Holiday Schedule",
       "year": "Year",

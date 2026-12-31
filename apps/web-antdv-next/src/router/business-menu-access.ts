@@ -32,6 +32,8 @@ export function availableBusinessPaths(access: BusinessMenuAccess) {
       platformCodes.includes('platform:dict:read') && '/platform/dictionaries',
       platformCodes.includes(ACCESS_LOG_PERMISSIONS.PLATFORM_READ) &&
         '/platform/access-logs',
+      platformCodes.includes(ACCESS_LOG_PERMISSIONS.PLATFORM_READ) &&
+        '/platform/issues',
     ],
     teaching: [
       tenantCodes.includes(ENROLLMENT_ACCESS_CODES.readAdmission) &&

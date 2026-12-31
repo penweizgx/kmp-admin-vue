@@ -22,6 +22,7 @@
 const PLATFORM_CALENDAR_PATH = '/platform/calendar';
 const PLATFORM_DICTIONARY_PATH = '/platform/dictionaries';
 const PLATFORM_ACCESS_LOG_PATH = '/platform/access-logs';
+const PLATFORM_ISSUE_PATH = '/platform/issues';
 
 /** 平台级端点前缀：这些端点不能带 `X-Tenant-Id` */
 export const PLATFORM_PATH_PREFIXES = [
@@ -38,6 +39,7 @@ export const PLATFORM_PATH_PREFIXES = [
   PLATFORM_CALENDAR_PATH,
   PLATFORM_DICTIONARY_PATH,
   PLATFORM_ACCESS_LOG_PATH,
+  PLATFORM_ISSUE_PATH,
 ];
 
 /**
@@ -62,7 +64,8 @@ export function isPlatformRequest(url?: string): boolean {
   return PLATFORM_PATH_PREFIXES.some((prefix) =>
     prefix === PLATFORM_CALENDAR_PATH ||
     prefix === PLATFORM_DICTIONARY_PATH ||
-    prefix === PLATFORM_ACCESS_LOG_PATH
+    prefix === PLATFORM_ACCESS_LOG_PATH ||
+    prefix === PLATFORM_ISSUE_PATH
       ? normalizedPath === prefix || normalizedPath?.startsWith(`${prefix}/`)
       : path.includes(prefix),
   );

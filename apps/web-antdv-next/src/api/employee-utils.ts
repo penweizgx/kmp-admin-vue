@@ -195,10 +195,10 @@ export interface RevokeEmployeeAccountLinkRequest {
  * 员工列表查询：服务端分页 + 排序 + 服务端筛选（就是界面状态本身）。
  *
  * - `page` / `size` / `sort` 会**真的发给后端**（2026-10-05 起端点支持分页与排序）；
- * - `unitId` / `status` / `keyword` 是筛选，**筛选变化时调用方必须把 `page` 重置为 1**，
+ * - `unitId` / `status` / `keyword` / `activeTeacherOnly` 是筛选，**筛选变化时调用方必须把 `page` 重置为 1**，
  *   否则会停在一个越界页上看到空表（后端不夹紧，见 `clampEmployeePage`）；
  * - `keyword` 走**服务端检索**（2026-10-05 片2 起）：匹配 姓名 ∨ 完整手机号 ∨ 工号，
- *   与 `unitId` / `status` 是 **AND**；`trim` 后为空则不下发（见 `toEmployeePageParams`）。
+ *   与 `unitId` / `status` / `activeTeacherOnly` 是 **AND**；`trim` 后为空则不下发（见 `toEmployeePageParams`）。
  */
 export type EmployeeListQuery = EmployeePageState;
 
@@ -352,6 +352,8 @@ export function normalizeEmployeePageSize(size: number | undefined): number {
 
 /** 列表页的界面状态（分页 + 排序 + 服务端筛选 + 服务端检索）。 */
 export interface EmployeePageState {
+  /** 仅返回存在开放任教段（`end_date IS NULL`）的在任教师；`false`/缺省 ⇒ 不过滤、不下发。 */
+  activeTeacherOnly?: boolean | null;
   /**
    * 关键字（服务端检索）：匹配 姓名 ∨ **完整手机号** ∨ 工号，子串、不区分大小写
    * （大小写取决于列排序规则）。`trim` 后为空 ⇒ 不下发。
@@ -370,6 +372,8 @@ export interface EmployeePageState {
 
 /** 真正下发给 `GET /api/staffing/employees` 的查询参数（已归一、已过白名单）。 */
 export interface EmployeePageParams {
+  /** 仅在为 `true` 时下发，缺省与 `false` 均省略以保持默认请求干净。 */
+  activeTeacherOnly?: boolean;
   /** 从 `1` 起。 */
   page: number;
   /** `1..200`。 */
@@ -398,15 +402,19 @@ export function toEmployeePageParams(
   }
   const keyword = normalizeEmployeeKeyword(state.keyword);
   if (keyword !== '') params.keyword = keyword;
+  if (state.activeTeacherOnly === true) {
+    params.activeTeacherOnly = true;
+  }
   return params;
 }
 
-/** 查询参数 → query string（顺序固定：`unitId` → `status` → `keyword` → `page` → `size` → `sort`）。 */
+/** 查询参数 → query string（顺序固定：`unitId` → `status` → `keyword` → `activeTeacherOnly` → `page` → `size` → `sort`）。 */
 export function employeePageQueryString(params: EmployeePageParams): string {
   const search = new URLSearchParams();
   if (params.unitId) search.set('unitId', params.unitId);
   if (params.status) search.set('status', params.status);
   if (params.keyword) search.set('keyword', params.keyword);
+  if (params.activeTeacherOnly) search.set('activeTeacherOnly', 'true');
   search.set('page', String(params.page));
   search.set('size', String(params.size));
   search.set('sort', params.sort);

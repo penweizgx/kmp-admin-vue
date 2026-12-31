@@ -994,6 +994,27 @@ describe('列表服务端检索：keyword 参数映射', () => {
     expect(params.keyword).toBe(tooLong);
     expect(params.keyword).toHaveLength(51);
   });
+
+  it('仅看在任教师：false/null/undefined 均不下发，true 时按固定顺序下发', () => {
+    for (const unset of [undefined, null, false] as const) {
+      const params = toEmployeePageParams({ activeTeacherOnly: unset });
+      expect(params).not.toHaveProperty('activeTeacherOnly');
+      expect(employeePageQueryString(params)).toBe(
+        'page=1&size=20&sort=id,asc',
+      );
+    }
+    const activeParams = toEmployeePageParams({
+      activeTeacherOnly: true,
+      keyword: '张',
+      page: 2,
+      status: 'ACTIVE',
+      unitId: '100000900002',
+    });
+    expect(activeParams.activeTeacherOnly).toBe(true);
+    expect(employeePageQueryString(activeParams)).toBe(
+      `unitId=100000900002&status=ACTIVE&keyword=${encodeURIComponent('张')}&activeTeacherOnly=true&page=2&size=20&sort=id,asc`,
+    );
+  });
 });
 
 describe('列表服务端分页：分页外壳 → 页面状态', () => {

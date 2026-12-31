@@ -10,11 +10,10 @@ import type {
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DictSelect, DictTag } from '#/components/dict';
-
 import {
   Alert,
   Button,
+  Checkbox,
   Empty,
   Input,
   Pagination,
@@ -33,6 +32,7 @@ import {
   normalizeEmployeeKeyword,
   normalizeEmployeePageSize,
 } from '#/api/employee-utils';
+import { DictSelect, DictTag } from '#/components/dict';
 import {
   evaluateEmployeeActions,
   formatDepartments,
@@ -66,7 +66,11 @@ const loading = ref(false);
 const loadFailed = ref(false);
 
 /** 服务端筛选（端点支持的参数）。 */
-const filters = ref<{ status: '' | EmployeeStatus }>({
+const filters = ref<{
+  activeTeacherOnly: boolean;
+  status: '' | EmployeeStatus;
+}>({
+  activeTeacherOnly: false,
   status: '',
 });
 /**
@@ -214,6 +218,7 @@ async function loadList(): Promise<void> {
       },
     },
     query: {
+      activeTeacherOnly: filters.value.activeTeacherOnly,
       keyword: keyword.value,
       page: page.value,
       size: pageSize.value,
@@ -253,7 +258,7 @@ watch(
 
 // 服务端筛选变化 ⇒ 回到第 1 页重新请求（停在原页会是一个越界页）
 watch(
-  () => filters.value.status,
+  () => [filters.value.status, filters.value.activeTeacherOnly],
   () => {
     page.value = 1;
     void loadList();
@@ -322,8 +327,10 @@ const keywordActive = computed(
   () => normalizeEmployeeKeyword(keyword.value) !== '',
 );
 
-/** 单位 / 状态筛选是否生效（两者都是**服务端**筛选）。 */
-const serverFilterActive = computed(() => filters.value.status !== '');
+/** 单位 / 状态 / 在任教师筛选是否生效（三者都是**服务端**筛选）。 */
+const serverFilterActive = computed(
+  () => filters.value.status !== '' || filters.value.activeTeacherOnly,
+);
 
 /** 空表文案要分清**三种成因**，别把"关键字没匹配上"说成"没有员工"： */
 const emptyDescription = computed(() => {
@@ -415,10 +422,7 @@ function afterSaved() {
         :message="$t('page.staffing.employee.access.detailDenied')"
       />
 
-      <div
-        class="kmp-filter-panel mb-3"
-        data-testid="kmp-employee-filter-bar"
-      >
+      <div class="kmp-filter-panel mb-3" data-testid="kmp-employee-filter-bar">
         <DictSelect
           v-model="filters.status"
           class="w-40"
@@ -438,11 +442,15 @@ function afterSaved() {
           class="w-72"
           :aria-label="$t('page.staffing.employee.filter.keyword')"
           :maxlength="EMPLOYEE_KEYWORD_MAX_LENGTH"
-          :placeholder="
-            $t('page.staffing.employee.filter.keywordPlaceholder')
-          "
+          :placeholder="$t('page.staffing.employee.filter.keywordPlaceholder')"
           allow-clear
         />
+        <Checkbox
+          v-model:checked="filters.activeTeacherOnly"
+          data-testid="kmp-employee-active-teacher-only"
+        >
+          {{ $t('staffingEmployee.activeTeacherOnly') }}
+        </Checkbox>
         <details class="kmp-search-help text-xs text-muted-foreground">
           <summary class="w-fit cursor-pointer">
             {{ $t('staffingEmployee.searchHelp') }}
@@ -605,12 +613,12 @@ function afterSaved() {
 .kmp-filter-panel {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 10px;
+  align-items: center;
   padding: 12px 14px;
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-subtle);
 }
 
 .kmp-search-help {

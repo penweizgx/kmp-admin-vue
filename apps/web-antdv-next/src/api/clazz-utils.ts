@@ -47,6 +47,7 @@ export const ACADEMIC_TERM_SORT_FIELDS = [
 export const CLAZZ_SORT_FIELDS = [
   'campusId',
   'clazzType',
+  'closedDate',
   'id',
   'name',
   'startTermId',

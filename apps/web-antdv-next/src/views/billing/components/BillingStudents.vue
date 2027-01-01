@@ -26,6 +26,7 @@ import {
 } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
+import { ClazzSelect } from '#/components/clazz';
 import { BILLING_ACCESS } from '#/features/billing/access';
 import { billingErrorText } from '#/features/billing/errors';
 import {
@@ -68,7 +69,6 @@ const planStudents = ref<BillingStudent[]>([]);
 const batchBusy = ref(false);
 const requestNotice = ref('');
 const refund = ref<{ subjectId: string; amountCents: string }>();
-const classes = useBillingRead(() => campus.id, api.classes, onError);
 const catalog = useBillingRead(
   () => (limited ? undefined : campus.id),
   api.catalog,
@@ -87,16 +87,7 @@ const roster = useBillingRead(
 const profile = useBillingRead(studentId, api.profile, onError);
 const command = useBillingCommand(() => campus.id);
 
-const classOptions = computed(() =>
-  (classes.value.value ?? []).map(({ id, name }) => ({
-    value: id,
-    label: name,
-  })),
-);
-
-function paymentStateTone(
-  state: keyof typeof PAYMENT_STATES,
-): KmpStatusTone {
+function paymentStateTone(state: keyof typeof PAYMENT_STATES): KmpStatusTone {
   if (state === 'PAID') return 'success';
   if (state === 'DUE') return 'warning';
   if (state === 'UNPAID') return 'danger';
@@ -301,12 +292,12 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
           placeholder="姓名或学籍号"
           @press-enter="search"
         />
-        <Select
-          v-model:value="clazzId"
+        <ClazzSelect
+          v-model="clazzId"
           allow-clear
           aria-label="班级"
+          :campus-id="campus.id"
           class="bs-filter-select"
-          :options="classOptions"
           placeholder="全部班级"
         />
         <Select
@@ -346,11 +337,8 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
         <h2 class="bs-section-title">班级缴费状态</h2>
       </div>
       <BillingReadState
-        :failed="statuses.failed.value || classes.failed.value"
-        @retry="
-          statuses.refresh();
-          classes.refresh();
-        "
+        :failed="statuses.failed.value"
+        @retry="statuses.refresh()"
       />
       <div v-if="!statuses.failed.value" class="kmp-table bs-table-wrap">
         <Table
@@ -401,11 +389,8 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
           </span>
         </div>
         <BillingReadState
-          :failed="roster.failed.value || classes.failed.value"
-          @retry="
-            roster.refresh();
-            classes.refresh();
-          "
+          :failed="roster.failed.value"
+          @retry="roster.refresh()"
         />
         <Spin v-if="roster.loading.value" class="w-full py-6" />
         <Empty
@@ -463,7 +448,9 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
                   {{ studentLabel(profile.value.value.student) }}
                 </h2>
                 <KmpStatusPill
-                  :label="profile.value.value.student.departed ? '离校' : '在读'"
+                  :label="
+                    profile.value.value.student.departed ? '离校' : '在读'
+                  "
                   :tone="
                     profile.value.value.student.departed ? 'neutral' : 'success'
                   "
@@ -840,13 +827,11 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
                     </Button>
                   </div>
                 </div>
-                <Space
-                  v-if="can(BILLING_ACCESS.clearance)"
-                  class="mt-3"
-                  wrap
-                >
+                <Space v-if="can(BILLING_ACCESS.clearance)" class="mt-3" wrap>
                   <Button
-                    :disabled="profile.value.value.clearance.blockers.length > 0"
+                    :disabled="
+                      profile.value.value.clearance.blockers.length > 0
+                    "
                     type="primary"
                     @click="completeClearance"
                   >
@@ -920,16 +905,16 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 .bs-filter-bar {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 12px;
 }
 
 .bs-filter-fields {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bs-filter-keyword {
@@ -967,11 +952,11 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   padding: 16px;
+  background: var(--kmp-bg-elevated);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-elevated);
-  min-width: 0;
 }
 
 .bs-roster-panel {
@@ -1011,12 +996,12 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
   gap: 1px;
   width: 100%;
   padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
   border: none;
   border-left: 2px solid transparent;
   border-radius: 6px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
   transition:
     background-color 120ms ease,
     border-color 120ms ease;
@@ -1038,8 +1023,8 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 }
 
 .bs-roster-item.is-active .bs-roster-item__name {
-  color: var(--kmp-primary-text);
   font-weight: 600;
+  color: var(--kmp-primary-text);
 }
 
 .bs-roster-item__sub {
@@ -1058,9 +1043,9 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 .bs-profile-head {
   display: flex;
   flex-wrap: wrap;
+  gap: 12px;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
 }
 
 .bs-profile-id {
@@ -1072,8 +1057,8 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 .bs-profile-title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bs-profile-name {
@@ -1085,8 +1070,8 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 
 .bs-profile-links {
   display: inline-flex;
-  align-items: center;
   gap: 4px;
+  align-items: center;
   margin-left: -8px;
 }
 
@@ -1106,24 +1091,24 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
+  background: var(--kmp-bg-canvas);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-canvas);
 }
 
 .bs-plan-item__head {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
 
 .bs-plan-item__title-wrap {
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bs-plan-item__title {
@@ -1135,15 +1120,15 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 .bs-plan-item__meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 4px 8px;
+  align-items: center;
   font-size: 12.5px;
   color: var(--kmp-text-secondary);
 }
 
 .bs-plan-item__meta strong {
-  color: var(--kmp-text-primary);
   font-weight: 600;
+  color: var(--kmp-text-primary);
 }
 
 .bs-dot {
@@ -1159,19 +1144,19 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 .bs-plan-item__row {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   padding-top: 6px;
-  border-top: 1px solid var(--kmp-border-subtle);
   font-size: 12.5px;
   color: var(--kmp-text-secondary);
+  border-top: 1px solid var(--kmp-border-subtle);
 }
 
 .bs-gap-inline {
   display: inline-flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 /* Funds & Records Hairline Lists */
@@ -1189,9 +1174,9 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 
 .bs-sub-head {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
 
 .bs-sub-title {
@@ -1210,17 +1195,17 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 .bs-list {
   display: flex;
   flex-direction: column;
+  background: var(--kmp-bg-canvas);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-canvas);
 }
 
 .bs-list-row {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--kmp-border-subtle);
 }
@@ -1253,15 +1238,15 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 }
 
 .bs-deposit-info {
-  min-width: 0;
   flex: 1;
+  min-width: 0;
   word-break: break-word;
 }
 
 .bs-record-meta {
   display: flex;
-  align-items: center;
   gap: 10px;
+  align-items: center;
 }
 
 .bs-mono {
@@ -1273,8 +1258,8 @@ const profileMetrics = computed<KmpMetricItem[]>(() => {
 
 .bs-row-right {
   display: inline-flex;
-  align-items: center;
   gap: 10px;
+  align-items: center;
 }
 
 .bs-amount {

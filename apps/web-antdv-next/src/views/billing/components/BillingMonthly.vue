@@ -25,6 +25,7 @@ import {
 } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
+import { ClazzSelect } from '#/components/clazz';
 import { BILLING_ACCESS } from '#/features/billing/access';
 import { billingErrorText } from '#/features/billing/errors';
 import { positiveCents, studentLabel } from '#/features/billing/forms';
@@ -83,15 +84,8 @@ const onError = (error: unknown) => emit('requestError', error);
 const access = BILLING_ACCESS;
 const can = (permission: string) => campus.permissions.includes(permission);
 const catalog = useBillingRead(() => campus.id, api.catalog, onError);
-const classes = useBillingRead(() => campus.id, api.classes, onError);
 const subjects = computed(() =>
   catalog.value.value?.subjects.filter((item) => item.kind === 'TIME'),
-);
-const classOptions = computed(() =>
-  (classes.value.value ?? []).map(({ id, name }) => ({
-    value: id,
-    label: name,
-  })),
 );
 const subjectOptions = computed(() =>
   (subjects.value ?? []).map(({ id, name }) => ({ value: id, label: name })),
@@ -226,7 +220,12 @@ const columns = [
   { title: '选中', key: 'select', width: 60 },
   { title: '学生', key: 'student', width: 196 },
   { title: '应出勤 / 实到 / 请假', key: 'days', width: 168 },
-  { title: '核定 / 已处理', key: 'amount', align: 'right' as const, width: 140 },
+  {
+    title: '核定 / 已处理',
+    key: 'amount',
+    align: 'right' as const,
+    width: 140,
+  },
   { title: '差额与依据', key: 'difference', width: 200 },
   { title: '状态', key: 'status', width: 104 },
   {
@@ -647,12 +646,12 @@ async function review() {
         :options="subjectOptions"
         placeholder="请选择项目"
       />
-      <Select
-        v-model:value="draft.clazzId"
+      <ClazzSelect
+        v-model="draft.clazzId"
         allow-clear
         aria-label="班级"
+        :campus-id="campus.id"
         class="bm-filter-select"
-        :options="classOptions"
         placeholder="全部班级"
       />
       <Input
@@ -678,11 +677,6 @@ async function review() {
       message="收费项目读取失败。"
       @retry="catalog.refresh"
     />
-    <BillingReadState
-      :failed="classes.failed.value"
-      message="班级读取失败。"
-      @retry="classes.refresh"
-    />
     <BillingReadState :failed="list.failed.value" @retry="list.refresh" />
 
     <div v-if="!applied" class="bm-empty-guide">
@@ -702,7 +696,9 @@ async function review() {
             class="bm-filter-status"
             :options="
               Object.entries(statusNames)
-                .filter(([key]) => !anomalies || abnormal.has(key as MonthStatus))
+                .filter(
+                  ([key]) => !anomalies || abnormal.has(key as MonthStatus),
+                )
                 .map(([value, label]) => ({ value, label }))
             "
             placeholder="全部状态"
@@ -712,7 +708,10 @@ async function review() {
       </div>
 
       <!-- Summary Metric Strip -->
-      <div v-if="summaryMetrics.length && !list.failed.value" aria-live="polite">
+      <div
+        v-if="summaryMetrics.length && !list.failed.value"
+        aria-live="polite"
+      >
         <KmpMetricStrip :items="summaryMetrics" />
       </div>
 
@@ -792,7 +791,10 @@ async function review() {
             <span v-else-if="column.key === 'student'" class="bm-cell-primary">
               {{ studentLabel(item.student) }}
             </span>
-            <div v-else-if="column.key === 'days'" class="bm-cell-stack kmp-tabular">
+            <div
+              v-else-if="column.key === 'days'"
+              class="bm-cell-stack kmp-tabular"
+            >
               <span class="bm-cell-primary">
                 {{ item.attendanceDays ?? '—' }} /
                 {{ item.attendedDays ?? '—' }} /
@@ -806,7 +808,9 @@ async function review() {
               v-else-if="column.key === 'amount'"
               class="bm-cell-stack bm-cell-right kmp-tabular"
             >
-              <span class="bm-amount">{{ formatMoney(item.suggestedCents) }}</span>
+              <span class="bm-amount">{{
+                formatMoney(item.suggestedCents)
+              }}</span>
               <span class="bm-cell-sub">
                 已处理 {{ formatMoney(item.processedCents) }}
               </span>
@@ -815,10 +819,7 @@ async function review() {
               <span class="bm-cell-primary kmp-tabular">
                 {{ monthDifference(item) }}
               </span>
-              <span
-                class="bm-cell-sub"
-                :title="item.evidence ?? undefined"
-              >
+              <span class="bm-cell-sub" :title="item.evidence ?? undefined">
                 {{ item.evidence || '待补人工依据' }}
               </span>
             </div>
@@ -955,7 +956,11 @@ async function review() {
         </label>
         <label class="grid gap-1.5">
           {{ mode === 'reconcile' ? '本次实际处理' : '人工核定' }}金额（元）
-          <Input v-model:value="amount" class="kmp-tabular" inputmode="decimal" />
+          <Input
+            v-model:value="amount"
+            class="kmp-tabular"
+            inputmode="decimal"
+          />
         </label>
         <template v-if="mode === 'manual'">
           <div class="billing-toolbar">
@@ -1064,7 +1069,11 @@ async function review() {
         </template>
         <label v-else class="grid gap-1.5">
           已登记收费记录标识（有实际收退时填写）
-          <Input v-model:value="proofId" class="kmp-tabular" inputmode="numeric" />
+          <Input
+            v-model:value="proofId"
+            class="kmp-tabular"
+            inputmode="numeric"
+          />
         </label>
       </template>
 
@@ -1117,8 +1126,8 @@ async function review() {
 .bm-filter-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bm-filter-month {
@@ -1139,20 +1148,20 @@ async function review() {
 
 .bm-empty-guide {
   padding: 20px 16px;
+  font-size: 13px;
+  color: var(--kmp-text-muted);
+  text-align: center;
+  background: var(--kmp-bg-subtle);
   border: 1px dashed var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-subtle);
-  color: var(--kmp-text-muted);
-  font-size: 13px;
-  text-align: center;
 }
 
 .bm-sub-bar {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 12px;
 }
 
 .bm-section-title {
@@ -1165,8 +1174,8 @@ async function review() {
 .bm-sub-filters {
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 10px;
+  align-items: center;
 }
 
 .bm-queue-panel {
@@ -1174,17 +1183,17 @@ async function review() {
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-subtle);
 }
 
 .bm-queue-head {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
 
 .bm-queue-title {
@@ -1242,10 +1251,10 @@ async function review() {
 }
 
 .bm-cell-sub {
-  font-size: 11.5px;
-  color: var(--kmp-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--kmp-text-muted);
   white-space: nowrap;
 }
 
@@ -1272,31 +1281,31 @@ async function review() {
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-subtle);
 }
 
 .bm-drawer-hero__head {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
 
 .bm-drawer-hero__nums {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
+  align-items: center;
   font-size: 13px;
   color: var(--kmp-text-secondary);
 }
 
 .bm-drawer-hero__nums strong {
-  color: var(--kmp-text-primary);
   font-weight: 600;
+  color: var(--kmp-text-primary);
 }
 
 .bm-dot {
@@ -1312,28 +1321,28 @@ async function review() {
 
 .bm-queue-notice {
   padding: 8px 12px;
-  border: 1px solid var(--kmp-border);
-  border-radius: 6px;
-  background: var(--kmp-bg-subtle);
   font-size: 12px;
   color: var(--kmp-text-secondary);
+  background: var(--kmp-bg-subtle);
+  border: 1px solid var(--kmp-border);
+  border-radius: 6px;
 }
 
 .bm-disposition-badge {
-  margin: 0;
   padding: 8px 12px;
-  border-radius: 6px;
-  background: var(--kmp-status-info-bg);
-  color: var(--kmp-status-info-fg);
+  margin: 0;
   font-size: 12.5px;
   font-weight: 500;
+  color: var(--kmp-status-info-fg);
+  background: var(--kmp-status-info-bg);
+  border-radius: 6px;
 }
 
 .bm-drawer-footer {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
 }
 
 @media (max-width: 768px) {

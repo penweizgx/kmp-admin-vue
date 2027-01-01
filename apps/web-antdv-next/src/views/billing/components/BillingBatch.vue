@@ -24,6 +24,7 @@ import {
 } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
+import { ClazzSelect } from '#/components/clazz';
 import { BILLING_ACCESS } from '#/features/billing/access';
 import {
   matchesChargeReceipt,
@@ -71,7 +72,6 @@ const { ask, BillingDecision } = useBillingDecision();
 const api = billingApi(campus.id);
 const pending = usePendingBillingReceipts(() => campus.id);
 const onError = (error: unknown) => emit('requestError', error);
-const classes = useBillingRead(() => campus.id, api.classes, onError);
 const catalog = useBillingRead(() => campus.id, api.catalog, onError);
 const clazzId = ref(
   typeof route.query.clazz === 'string' ? route.query.clazz : undefined,
@@ -141,12 +141,6 @@ const conditions = computed(() =>
     defaultChannel.value,
   ]),
 );
-const classOptions = computed(() =>
-  (classes.value.value ?? []).map(({ id, name }) => ({
-    value: id,
-    label: name,
-  })),
-);
 const timeSubjectOptions = computed(() =>
   (
     catalog.value.value?.subjects.filter(
@@ -194,19 +188,19 @@ function rowTone(state: BatchRow['state']): KmpStatusTone {
 }
 
 const stageLabel = computed(() =>
-  success.value.length || failures.value.length
+  success.value.length > 0 || failures.value.length > 0
     ? '办理结果'
-    : rows.value.length
+    : rows.value.length > 0
       ? '逐人核对'
       : '选择范围',
 );
 
 const stageTone = computed<KmpStatusTone>(() =>
-  success.value.length || failures.value.length
-    ? failures.value.length
+  success.value.length > 0 || failures.value.length > 0
+    ? failures.value.length > 0
       ? 'warning'
       : 'success'
-    : rows.value.length
+    : rows.value.length > 0
       ? 'info'
       : 'neutral',
 );
@@ -596,12 +590,12 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
       </div>
 
       <div class="bb-filter-row">
-        <Select
-          v-model:value="clazzId"
+        <ClazzSelect
+          v-model="clazzId"
           allow-clear
           aria-label="班级"
+          :campus-id="campus.id"
           class="bb-filter-select"
-          :options="classOptions"
           placeholder="选择班级"
         />
         <Select
@@ -648,12 +642,7 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
         </Button>
       </div>
 
-      <Alert
-        v-if="batchNotice"
-        :message="batchNotice"
-        show-icon
-        type="error"
-      />
+      <Alert v-if="batchNotice" :message="batchNotice" show-icon type="error" />
       <Alert
         v-if="rows.length && conditions !== latestCondition"
         message="筛选条件已经改变，请重新生成预览。"
@@ -712,7 +701,10 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
               {{ formatMoney(record.preview?.dueCents) }}
             </span>
             <div v-else-if="column.key === 'paid'" class="bb-paid-cell">
-              <span v-if="record.detailed" class="bb-cell-secondary kmp-tabular">
+              <span
+                v-if="record.detailed"
+                class="bb-cell-secondary kmp-tabular"
+              >
                 实收 {{ formatMoney(record.preview?.receivedCents) }} 元 ·
                 {{ record.input?.channels.length }} 个渠道
               </span>
@@ -721,7 +713,9 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
                   v-model:value="record.amount"
                   :aria-label="`${record.student.name} 实收金额`"
                   class="bb-amount-input kmp-tabular"
-                  :disabled="busy || !['READY', 'FAILED'].includes(record.state)"
+                  :disabled="
+                    busy || !['READY', 'FAILED'].includes(record.state)
+                  "
                   inputmode="decimal"
                   placeholder="未收"
                   size="small"
@@ -730,7 +724,9 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
                   v-model:value="record.channelId"
                   :aria-label="`${record.student.name} 付款渠道`"
                   class="bb-channel-select"
-                  :disabled="busy || !['READY', 'FAILED'].includes(record.state)"
+                  :disabled="
+                    busy || !['READY', 'FAILED'].includes(record.state)
+                  "
                   :options="channels"
                   placeholder="渠道"
                   size="small"
@@ -868,7 +864,9 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
           :key="row.student.id"
           class="bb-modal-item kmp-tabular"
         >
-          <strong class="bb-cell-primary">{{ studentLabel(row.student) }}</strong>
+          <strong class="bb-cell-primary">{{
+            studentLabel(row.student)
+          }}</strong>
           <p
             v-for="(line, index) in row.preview?.lines"
             :key="index"
@@ -920,17 +918,17 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
   flex-direction: column;
   gap: 12px;
   padding: 14px 16px;
+  background: var(--kmp-bg-elevated);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-elevated);
 }
 
 .bb-top-row {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
 }
 
 .bb-stage {
@@ -941,8 +939,8 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 .bb-filter-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bb-filter-select {
@@ -955,9 +953,9 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 
 .bb-section-head {
   display: flex;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
 }
 
 .bb-section-title {
@@ -1002,8 +1000,8 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 
 .bb-paid-cell {
   display: flex;
-  align-items: center;
   gap: 6px;
+  align-items: center;
 }
 
 .bb-amount-input {
@@ -1011,8 +1009,8 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 }
 
 .bb-channel-select {
-  min-width: 104px;
   flex: 1;
+  min-width: 104px;
 }
 
 .bb-status-cell {
@@ -1025,8 +1023,8 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 .bb-status-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 4px;
+  align-items: center;
 }
 
 .bb-row-error {
@@ -1047,13 +1045,13 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   padding: 12px 16px;
+  background: var(--kmp-bg-elevated);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-elevated);
 }
 
 .bb-summary-text {
@@ -1062,15 +1060,15 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 }
 
 .bb-summary-text strong {
-  color: var(--kmp-text-primary);
   font-weight: 600;
+  color: var(--kmp-text-primary);
 }
 
 .bb-modal-hero {
   padding: 12px 14px;
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-subtle);
 }
 
 .bb-modal-meta,
@@ -1087,11 +1085,11 @@ onBeforeRouteLeave(() => !(busy.value || unknown.value.length > 0));
 }
 
 .bb-modal-list {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
   max-height: 55vh;
+  padding: 0;
+  margin: 12px 0 0;
   overflow-y: auto;
+  list-style: none;
 }
 
 .bb-modal-item {

@@ -139,10 +139,14 @@ describe('分页与排序白名单', () => {
     expect([...CLAZZ_SORT_FIELDS].toSorted()).toEqual([
       'campusId',
       'clazzType',
+      'closedDate',
       'id',
       'name',
       'startTermId',
       'status',
+    ]);
+    expect(normalizeSort(['closedDate,desc'], CLAZZ_SORT_FIELDS)).toEqual([
+      { direction: 'desc', field: 'closedDate' },
     ]);
 
     // 派生字段不在班级白名单内（跨学期口径歧义）

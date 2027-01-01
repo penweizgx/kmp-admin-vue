@@ -226,6 +226,20 @@
       "configDenied": "현재 계정에 캠퍼스 설정을 조회할 권한이 없습니다. 관리자에게 권한 할당을 요청한 후 다시 시도해 주세요"
     }
   },
+  "clazzSelect": {
+    "placeholder": "반 선택",
+    "activeGroup": "진행 중인 반",
+    "closedGroupMonth": "종강 · {year}년 {month}월",
+    "closedGroupUnknown": "종강 · 이전",
+    "closedTag": "종강",
+    "showClosed": "종강 반 표시",
+    "hideClosed": "종강 반 숨기기",
+    "loadingClosed": "종강 반 불러오는 중…",
+    "noClosedClazzes": "종강된 반이 없습니다",
+    "closedLoadFailed": "종강 반을 불러오지 못했습니다",
+    "retry": "다시 시도",
+    "moreHint": "상위 {shown}건만 표시됩니다. 검색어로 전체 조회"
+  },
   "clazz": {
     "title": "반 관리",
     "route": {

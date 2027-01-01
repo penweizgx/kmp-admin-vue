@@ -226,6 +226,20 @@
       "configDenied": "This account cannot view campus config; ask an administrator to grant the permission and try again"
     }
   },
+  "clazzSelect": {
+    "placeholder": "Select class",
+    "activeGroup": "Active classes",
+    "closedGroupMonth": "Closed · {year}-{month}",
+    "closedGroupUnknown": "Closed · Earlier",
+    "closedTag": "Closed",
+    "showClosed": "Show closed classes",
+    "hideClosed": "Hide closed classes",
+    "loadingClosed": "Loading closed classes…",
+    "noClosedClazzes": "No closed classes",
+    "closedLoadFailed": "Failed to load closed classes",
+    "retry": "Retry",
+    "moreHint": "Showing first {shown}; type to search all"
+  },
   "clazz": {
     "title": "Clazz Management",
     "route": {

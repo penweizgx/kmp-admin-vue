@@ -226,6 +226,20 @@
       "configDenied": "当前账号没有查看校区配置的权限，请联系管理员分配权限后重试"
     }
   },
+  "clazzSelect": {
+    "placeholder": "请选择班级",
+    "activeGroup": "当前活跃班级",
+    "closedGroupMonth": "已结班 · {year}年{month}月",
+    "closedGroupUnknown": "已结班 · 更早",
+    "closedTag": "已结班",
+    "showClosed": "显示已结班班级",
+    "hideClosed": "隐藏已结班班级",
+    "loadingClosed": "正在加载已结班班级…",
+    "noClosedClazzes": "暂无已结班班级",
+    "closedLoadFailed": "已结班班级加载失败",
+    "retry": "重试",
+    "moreHint": "仅显示前 {shown} 条，输入关键词可搜索全部"
+  },
   "clazz": {
     "title": "班级管理",
     "route": {

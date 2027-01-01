@@ -1,19 +1,18 @@
 <script lang="ts" setup>
 import type { ClazzView } from '#/api/clazz';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { ref } from 'vue';
 
-import { Alert, Button, Select, Space } from 'antdv-next';
+import { Alert, Button, Space } from 'antdv-next';
 
-import { listClazzesApi } from '#/api/clazz';
+import { ClazzSelect } from '#/components/clazz';
 import { useEmployeeAccess } from '#/features/staffing/useEmployeeAccess';
 import { $t } from '#/locales';
-import { useCampusStore } from '#/store/campus';
 
-/** 加载当前租户的班级候选；缺读取权限时不发请求。 */
+/** 加载当前校区的活跃班级候选；缺读取权限时不发请求。 */
 defineOptions({ name: 'EmployeeClazzSelect' });
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     disabled?: boolean;
     modelValue?: null | string;
@@ -35,139 +34,81 @@ const emit = defineEmits<{
   (event: 'update:modelValue', value: null | string): void;
 }>();
 
-const currentCampus = useCampusStore();
 const access = useEmployeeAccess();
-const clazzes = ref<ClazzView[]>([]);
-const loading = ref(false);
-const loadFailed = ref(false);
-const loaded = ref(false);
+const selectRef = ref<InstanceType<typeof ClazzSelect>>();
+const status = ref({
+  activeCount: 0,
+  failed: false,
+  loaded: false,
+  loading: false,
+});
 
-async function loadClazzes() {
-  if (!access.canReadClazz.value) return;
-  loading.value = true;
-  loadFailed.value = false;
-  try {
-    const page = await listClazzesApi({
-      campusId: currentCampus.campusId,
-      page: 1,
-      size: props.size,
-    });
-    clazzes.value = page.items;
-    loaded.value = true;
-  } catch {
-    loadFailed.value = true;
-  } finally {
-    loading.value = false;
-  }
+function handleUpdate(value: string | undefined) {
+  emit('update:modelValue', value ?? null);
 }
 
-onMounted(loadClazzes);
-
-watch(
-  () => access.canReadClazz.value,
-  (allowed) => {
-    if (allowed) {
-      void loadClazzes();
-    } else {
-      clazzes.value = [];
-      loaded.value = false;
-    }
-  },
-);
-
-/** 展示名：服务端派生名（形如「小班·太阳班」）+ 校区名，前端不合成任何年级信息。 */
-function labelOf(clazz: ClazzView): string {
-  const name = clazz.displayName || clazz.name;
-  const campus = clazz.campusName ? `${clazz.campusName} / ` : '';
-  const closed = clazz.status === 'CLOSED';
-  return closed
-    ? `${campus}${name}（${$t('page.staffing.employee.teaching.clazzClosed')}）`
-    : `${campus}${name}`;
+function handleStatusChange(next: {
+  activeCount: number;
+  failed: boolean;
+  loaded: boolean;
+  loading: boolean;
+}) {
+  status.value = next;
 }
 
-const options = computed(() =>
-  clazzes.value.map((clazz) => ({
-    disabled: clazz.status === 'CLOSED',
-    label: labelOf(clazz),
-    value: clazz.clazzId,
-  })),
-);
-
-const closedCount = computed(
-  () => clazzes.value.filter((clazz) => clazz.status === 'CLOSED').length,
-);
-
-function onChange(value: unknown) {
-  const raw = value === undefined ? null : String(value);
-  emit('update:modelValue', raw);
-  emit(
-    'resolved',
-    clazzes.value.find((clazz) => clazz.clazzId === raw) ?? null,
-  );
-}
-
-function filterOption(
-  input: string,
-  option?: { label?: string; value?: string },
-): boolean {
-  const keyword = input.trim().toLowerCase();
-  if (!keyword) return true;
-  return `${option?.label ?? ''} ${option?.value ?? ''}`
-    .toLowerCase()
-    .includes(keyword);
+function reload() {
+  selectRef.value?.reload();
 }
 </script>
 
 <template>
   <div class="w-full">
     <Space class="w-full">
-      <Select
-        :disabled="disabled || !access.canReadClazz"
-        :filter-option="filterOption"
-        :loading="loading"
-        :options="options"
+      <ClazzSelect
+        ref="selectRef"
+        :allow-closed="false"
+        :disabled="disabled || !access.canReadClazz.value"
+        :model-value="modelValue"
         :placeholder="
           placeholder ?? $t('page.staffing.employee.teaching.clazzPlaceholder')
         "
-        :value="modelValue ?? undefined"
+        :show-campus="true"
+        :size="size"
         class="min-w-[320px]"
-        option-filter-prop="label"
-        show-search
-        @change="onChange"
+        @resolved="emit('resolved', $event)"
+        @status-change="handleStatusChange"
+        @update:model-value="handleUpdate"
       />
       <Button
-        :disabled="!access.canReadClazz"
-        :loading="loading"
+        :disabled="!access.canReadClazz.value"
+        :loading="status.loading"
         :title="$t('page.staffing.employee.teaching.reloadClazzes')"
-        @click="loadClazzes"
+        @click="reload"
       >
         {{ $t('page.staffing.employee.org.reload') }}
       </Button>
     </Space>
 
     <Alert
-      v-if="!access.canReadClazz"
+      v-if="!access.canReadClazz.value"
       class="mt-2"
       :message="$t('page.staffing.employee.teaching.noClazzReadPermission')"
       show-icon
       type="warning"
     />
     <Alert
-      v-else-if="loadFailed"
+      v-else-if="status.failed"
       class="mt-2"
       :message="$t('page.staffing.employee.teaching.clazzesLoadFailed')"
       show-icon
       type="error"
     />
     <Alert
-      v-else-if="loaded && clazzes.length === 0"
+      v-else-if="status.loaded && status.activeCount === 0"
       class="mt-2"
       :message="$t('page.staffing.employee.teaching.clazzesEmpty')"
       show-icon
       type="warning"
     />
-    <div v-else-if="closedCount > 0" class="text-muted-foreground mt-2 text-xs">
-      {{ $t('page.staffing.employee.teaching.clazzClosedHint') }}
-    </div>
   </div>
 </template>

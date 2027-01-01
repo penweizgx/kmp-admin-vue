@@ -22,6 +22,7 @@ import {
 import dayjs from 'dayjs';
 
 import { pickApiResponse, resolveErrorMessage } from '#/api/types';
+import { ClazzSelect } from '#/components/clazz';
 import { dailyAttendanceGateway } from '#/features/attendance/attendance-gateways';
 import { attendanceScopeGateway } from '#/features/attendance/context/attendance-scope-gateway';
 import { useAttendanceScope } from '#/features/attendance/context/useAttendanceScope';
@@ -56,12 +57,12 @@ const [StudentDrawer, drawerApi] = useVbenDrawer({
     if (!open) scope.closeStudent();
   },
 });
-const clazzOptions = computed(() =>
-  scope.clazzOptions.value.map((item) => ({
-    label: `${item.displayName}${item.closed ? ` · ${$t('attendance.page.closedClazz')}` : ''}`,
-    value: item.clazzId,
-  })),
+const allowedClazzIds = computed(() =>
+  scope.scopeType.value === 'CLAZZ'
+    ? scope.clazzOptions.value.map((item) => item.clazzId)
+    : undefined,
 );
+const clazzOptions = computed(() => scope.clazzOptions.value);
 const statuses: AttendanceDayStatus[] = [
   'pending',
   'present',
@@ -286,15 +287,15 @@ function rowAction(next: DailyRosterAction, studentId: string) {
           class="kmp-toolbar grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:gap-2.5"
           data-testid="kmp-attendance-daily-filter-bar"
         >
-          <Select
-            :value="scope.clazzId.value"
-            :options="clazzOptions"
+          <ClazzSelect
+            :allow-closed="true"
+            :allowed-clazz-ids="allowedClazzIds"
+            :campus-id="scope.campusId.value"
+            :model-value="scope.clazzId.value"
             :placeholder="$t('attendance.page.pickClazz')"
             class="col-span-2 w-full sm:w-64"
             allow-clear
-            @change="
-              (value) => scope.selectClazz(value ? String(value) : undefined)
-            "
+            @change="(value) => scope.selectClazz(value)"
           />
           <DatePicker
             :value="dateValue"
@@ -391,8 +392,8 @@ function rowAction(next: DailyRosterAction, studentId: string) {
 <style scoped>
 .kmp-toolbar {
   padding: 10px 12px;
+  background: var(--kmp-bg-canvas);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-canvas);
 }
 </style>

@@ -8,6 +8,7 @@ import type {
   BillingSource,
   RecordFilters,
 } from '#/api/billing-types';
+import type { ClazzView } from '#/api/clazz';
 import type { KmpMetricItem, KmpStatusTone } from '#/ui2/components';
 
 import { computed, onActivated, ref, shallowRef, watch } from 'vue';
@@ -27,6 +28,7 @@ import {
 } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
+import { ClazzSelect } from '#/components/clazz';
 import { BILLING_ACCESS } from '#/features/billing/access';
 import { billingErrorText } from '#/features/billing/errors';
 import { billingSourceLabel } from '#/features/billing/forms';
@@ -113,14 +115,8 @@ const catalog = useBillingRead(
   api.catalog,
   onError,
 );
-const classes = useBillingRead(() => campus.id, api.classes, onError);
+const selectedClazz = ref<ClazzView | null>(null);
 const channels = computed(() => catalog.value.value?.settings.channels ?? []);
-const classOptions = computed(() =>
-  (classes.value.value ?? []).map(({ id, name }) => ({
-    value: id,
-    label: name,
-  })),
-);
 const subjectOptions = computed(() =>
   (catalog.value.value?.subjects ?? []).map(({ id, name }) => ({
     value: id,
@@ -164,8 +160,9 @@ const activeSecondaryChips = computed<BillingFilterChip[]>(() => {
   const chips: BillingFilterChip[] = [];
   if (draft.value.clazzId) {
     const label =
-      classOptions.value.find((o) => o.value === draft.value.clazzId)?.label ??
-      draft.value.clazzId;
+      selectedClazz.value?.clazzId === draft.value.clazzId
+        ? selectedClazz.value.displayName || selectedClazz.value.name
+        : draft.value.clazzId;
     chips.push({ key: 'clazzId', label: '班级', value: label });
   }
   if (draft.value.subjectId) {
@@ -459,11 +456,7 @@ async function exportFile() {
     <!-- Compact Action Strip: Quick Status & Date Presets + Export -->
     <div class="br-action-strip">
       <div class="br-presets">
-        <div
-          aria-label="状态筛选"
-          class="br-segmented"
-          role="tablist"
-        >
+        <div aria-label="状态筛选" class="br-segmented" role="tablist">
           <button
             :aria-selected="!draft.status"
             class="br-seg-btn kmp-focus-ring"
@@ -496,11 +489,7 @@ async function exportFile() {
           </button>
         </div>
 
-        <div
-          aria-label="日期快捷筛选"
-          class="br-segmented"
-          role="group"
-        >
+        <div aria-label="日期快捷筛选" class="br-segmented" role="group">
           <button
             :aria-pressed="activeDatePreset === 'today'"
             class="br-seg-btn kmp-focus-ring"
@@ -523,9 +512,7 @@ async function exportFile() {
       </div>
 
       <div v-if="can(access.export)" class="br-action-strip__right">
-        <Button :loading="exporting" @click="exportFile">
-          导出 Excel
-        </Button>
+        <Button :loading="exporting" @click="exportFile"> 导出 Excel </Button>
       </div>
     </div>
 
@@ -559,15 +546,16 @@ async function exportFile() {
         >
           <template #content>
             <div class="br-filter-popover">
-              <div v-if="classes.value.value" class="br-filter-popover__field">
+              <div class="br-filter-popover__field">
                 <span class="br-filter-popover__label">班级</span>
-                <Select
-                  v-model:value="draft.clazzId"
+                <ClazzSelect
+                  v-model="draft.clazzId"
                   allow-clear
                   aria-label="班级"
+                  :campus-id="campus.id"
                   class="w-full"
-                  :options="classOptions"
                   placeholder="全部班级"
+                  @resolved="selectedClazz = $event"
                 />
               </div>
               <div class="br-filter-popover__field">
@@ -625,11 +613,7 @@ async function exportFile() {
                 />
               </div>
               <div class="br-filter-popover__footer">
-                <Button
-                  size="small"
-                  type="text"
-                  @click="clearSecondaryFilters"
-                >
+                <Button size="small" type="text" @click="clearSecondaryFilters">
                   清空筛选
                 </Button>
                 <Button
@@ -706,11 +690,6 @@ async function exportFile() {
 
     <Alert v-if="errorText" :message="errorText" show-icon type="error" />
     <BillingReadState
-      :failed="classes.failed.value"
-      message="班级读取失败。"
-      @retry="classes.refresh"
-    />
-    <BillingReadState
       :failed="catalog.failed.value"
       message="项目和渠道读取失败。"
       @retry="catalog.refresh"
@@ -732,7 +711,10 @@ async function exportFile() {
           </span>
         </summary>
         <p class="br-internal-details__body kmp-tabular">
-          内部变动合计 {{ formatMoney(totals.internalCents) }}（余额抵扣、预收转用及结转等非外部现金流动）。
+          内部变动合计
+          {{
+            formatMoney(totals.internalCents)
+          }}（余额抵扣、预收转用及结转等非外部现金流动）。
         </p>
       </details>
     </div>
@@ -854,7 +836,9 @@ async function exportFile() {
     :status-label="record ? statusNames[record.status] : undefined"
     :status-tone="record ? statusTone(record.status) : 'neutral'"
     :subtitle="
-      record ? `${kinds[record.kind]} · 业务日 ${record.businessDate}` : undefined
+      record
+        ? `${kinds[record.kind]} · 业务日 ${record.businessDate}`
+        : undefined
     "
     :title="record ? `收费记录 ${record.number}` : '收费记录详情'"
     :width="600"
@@ -1028,11 +1012,7 @@ async function exportFile() {
             </span>
           </h3>
 
-          <div
-            v-for="item in record.lines"
-            :key="item.id"
-            class="br-line-card"
-          >
+          <div v-for="item in record.lines" :key="item.id" class="br-line-card">
             <div class="br-line-card__head">
               <div class="br-line-card__name">
                 {{ item.subjectName || kinds[record.kind] }}
@@ -1222,26 +1202,26 @@ async function exportFile() {
 .br-action-strip {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 12px;
 }
 
 .br-presets {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .br-segmented {
   display: inline-flex;
+  gap: 2px;
   align-items: center;
   padding: 3px;
-  border-radius: 7px;
-  border: 1px solid var(--kmp-border);
   background: var(--kmp-bg-subtle);
-  gap: 2px;
+  border: 1px solid var(--kmp-border);
+  border-radius: 7px;
 }
 
 .br-seg-btn {
@@ -1249,14 +1229,14 @@ async function exportFile() {
   align-items: center;
   height: 26px;
   padding: 0 10px;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--kmp-text-secondary);
   font-size: 12.5px;
   font-weight: 500;
-  cursor: pointer;
+  color: var(--kmp-text-secondary);
   white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
   transition:
     background-color 120ms ease,
     color 120ms ease;
@@ -1267,15 +1247,15 @@ async function exportFile() {
 }
 
 .br-seg-btn.is-active {
-  background: var(--kmp-bg-elevated);
   color: var(--kmp-text-primary);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  background: var(--kmp-bg-elevated);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
 }
 
 .br-action-strip__right {
   display: inline-flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 /* Compact Single-Row Filter Bar */
@@ -1288,8 +1268,8 @@ async function exportFile() {
 .br-filter-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .br-filter-keyword {
@@ -1302,13 +1282,13 @@ async function exportFile() {
 
 .br-filter-trigger {
   display: inline-flex;
-  align-items: center;
   gap: 6px;
+  align-items: center;
 }
 
 .br-filter-trigger.is-active {
-  border-color: var(--kmp-primary);
   color: var(--kmp-primary-text);
+  border-color: var(--kmp-primary);
 }
 
 .br-filter-badge {
@@ -1318,12 +1298,12 @@ async function exportFile() {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9999px;
-  background: var(--kmp-primary-soft);
-  color: var(--kmp-primary-text);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
+  color: var(--kmp-primary-text);
+  background: var(--kmp-primary-soft);
+  border-radius: 9999px;
 }
 
 .br-filter-popover {
@@ -1357,26 +1337,26 @@ async function exportFile() {
 .br-filter-chips {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
+  align-items: center;
   font-size: 12px;
 }
 
 .br-filter-chips__label {
-  color: var(--kmp-text-muted);
   margin-right: 2px;
+  color: var(--kmp-text-muted);
 }
 
 .br-filter-chip {
   display: inline-flex;
-  align-items: center;
   gap: 4px;
+  align-items: center;
   height: 24px;
   padding: 0 6px 0 8px;
-  border-radius: 9999px;
-  border: 1px solid var(--kmp-border);
-  background: var(--kmp-bg-subtle);
   color: var(--kmp-text-primary);
+  background: var(--kmp-bg-subtle);
+  border: 1px solid var(--kmp-border);
+  border-radius: 9999px;
 }
 
 .br-filter-chip__name {
@@ -1393,28 +1373,28 @@ async function exportFile() {
   justify-content: center;
   width: 16px;
   height: 16px;
-  border: none;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--kmp-text-muted);
   font-size: 13px;
   line-height: 1;
+  color: var(--kmp-text-muted);
   cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
 }
 
 .br-filter-chip__close:hover {
-  background: var(--kmp-bg-hover);
   color: var(--kmp-text-primary);
+  background: var(--kmp-bg-hover);
 }
 
 .br-filter-chips__clear {
-  border: none;
-  background: transparent;
-  color: var(--kmp-primary-text);
+  padding: 2px 6px;
   font-size: 12px;
   font-weight: 500;
+  color: var(--kmp-primary-text);
   cursor: pointer;
-  padding: 2px 6px;
+  background: transparent;
+  border: none;
   border-radius: 4px;
 }
 
@@ -1424,8 +1404,8 @@ async function exportFile() {
 
 .br-filter-actions {
   display: inline-flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 /* Metrics + Internal Adjustment Disclosure */
@@ -1436,21 +1416,21 @@ async function exportFile() {
 }
 
 .br-internal-details {
-  border: 1px solid var(--kmp-border-subtle);
-  border-radius: 6px;
-  background: var(--kmp-bg-subtle);
   padding: 6px 12px;
   font-size: 12px;
   color: var(--kmp-text-secondary);
+  background: var(--kmp-bg-subtle);
+  border: 1px solid var(--kmp-border-subtle);
+  border-radius: 6px;
 }
 
 .br-internal-details__summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: pointer;
   font-weight: 500;
   color: var(--kmp-text-muted);
+  cursor: pointer;
   list-style: none;
 }
 
@@ -1459,8 +1439,8 @@ async function exportFile() {
 }
 
 .br-internal-details__val {
-  color: var(--kmp-text-primary);
   font-weight: 500;
+  color: var(--kmp-text-primary);
 }
 
 .br-internal-details__body {
@@ -1490,12 +1470,12 @@ async function exportFile() {
 }
 
 .br-cell-primary {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 500;
   color: var(--kmp-text-primary);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .br-cell-secondary {
@@ -1504,11 +1484,11 @@ async function exportFile() {
 }
 
 .br-cell-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11.5px;
   color: var(--kmp-text-muted);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .br-kind-chip {
@@ -1516,25 +1496,25 @@ async function exportFile() {
   align-items: center;
   height: 20px;
   padding: 0 7px;
-  border-radius: 4px;
   font-size: 11.5px;
   font-weight: 500;
-  background: var(--kmp-bg-subtle);
-  border: 1px solid var(--kmp-border);
   color: var(--kmp-text-secondary);
   white-space: nowrap;
+  background: var(--kmp-bg-subtle);
+  border: 1px solid var(--kmp-border);
+  border-radius: 4px;
 }
 
 .br-kind-chip--refund {
+  color: var(--kmp-status-danger-fg);
   background: var(--kmp-status-danger-bg);
   border-color: transparent;
-  color: var(--kmp-status-danger-fg);
 }
 
 .br-kind-chip--deposit {
+  color: var(--kmp-status-info-fg);
   background: var(--kmp-status-info-bg);
   border-color: transparent;
-  color: var(--kmp-status-info-fg);
 }
 
 .br-amount {
@@ -1572,16 +1552,16 @@ async function exportFile() {
 
 .br-hero-card {
   padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--kmp-border);
   background: var(--kmp-bg-subtle);
+  border: 1px solid var(--kmp-border);
+  border-radius: 8px;
 }
 
 .br-hero-card__top {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
 
 .br-hero-card__label {
@@ -1595,8 +1575,8 @@ async function exportFile() {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.02em;
   color: var(--kmp-text-primary);
+  letter-spacing: -0.02em;
 }
 
 .br-hero-card__amount.is-refund {
@@ -1611,8 +1591,8 @@ async function exportFile() {
 .br-hero-card__breakdown {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 4px 8px;
+  align-items: center;
   margin-top: 8px;
   font-size: 12px;
   color: var(--kmp-text-secondary);
@@ -1632,9 +1612,9 @@ async function exportFile() {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 16px;
   padding: 12px 14px;
+  background: var(--kmp-bg-elevated);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-elevated);
 }
 
 .br-kv-item {
@@ -1668,8 +1648,8 @@ async function exportFile() {
 
 .br-section__title {
   display: flex;
-  align-items: center;
   gap: 6px;
+  align-items: center;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
@@ -1683,12 +1663,12 @@ async function exportFile() {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9999px;
-  background: var(--kmp-bg-subtle);
-  border: 1px solid var(--kmp-border);
   font-size: 11px;
   font-weight: 500;
   color: var(--kmp-text-muted);
+  background: var(--kmp-bg-subtle);
+  border: 1px solid var(--kmp-border);
+  border-radius: 9999px;
 }
 
 .br-line-card {
@@ -1696,16 +1676,16 @@ async function exportFile() {
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
+  background: var(--kmp-bg-elevated);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-elevated);
 }
 
 .br-line-card__head {
   display: flex;
+  gap: 12px;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
 }
 
 .br-line-card__name {
@@ -1731,8 +1711,8 @@ async function exportFile() {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 6px;
   background: var(--kmp-bg-subtle);
+  border-radius: 6px;
 }
 
 .br-line-stat {
@@ -1753,8 +1733,8 @@ async function exportFile() {
 }
 
 .br-line-stat__v--strong {
-  color: var(--kmp-text-primary);
   font-weight: 600;
+  color: var(--kmp-text-primary);
 }
 
 .br-line-details {
@@ -1763,20 +1743,20 @@ async function exportFile() {
 }
 
 .br-line-details__summary {
-  cursor: pointer;
-  color: var(--kmp-primary-text);
   font-weight: 500;
+  color: var(--kmp-primary-text);
+  cursor: pointer;
 }
 
 .br-line-details__body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 6px;
   padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--kmp-bg-subtle);
+  margin-top: 6px;
   color: var(--kmp-text-secondary);
+  background: var(--kmp-bg-subtle);
+  border-radius: 6px;
 }
 
 .br-line-details__body p {
@@ -1787,8 +1767,8 @@ async function exportFile() {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 4px;
   padding-top: 6px;
+  margin-top: 4px;
   border-top: 1px solid var(--kmp-border-subtle);
 }
 
@@ -1813,17 +1793,17 @@ async function exportFile() {
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border-subtle);
   border-radius: 6px;
-  background: var(--kmp-bg-subtle);
 }
 
 .br-audit-card__head {
   display: flex;
   flex-wrap: wrap;
+  gap: 6px;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
 }
 
 .br-audit-card__action {
@@ -1844,15 +1824,15 @@ async function exportFile() {
 }
 
 .br-audit-card__diff {
-  margin: 6px 0 0;
   padding: 8px;
-  border-radius: 4px;
-  background: var(--kmp-bg-elevated);
-  border: 1px solid var(--kmp-border-subtle);
+  margin: 6px 0 0;
   font-family: var(--kmp-font-mono);
   font-size: 11px;
-  white-space: pre-wrap;
   word-break: break-all;
+  white-space: pre-wrap;
+  background: var(--kmp-bg-elevated);
+  border: 1px solid var(--kmp-border-subtle);
+  border-radius: 4px;
 }
 
 @media (max-width: 768px) {

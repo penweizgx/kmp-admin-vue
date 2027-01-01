@@ -8,9 +8,6 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 
 import { useAccessStore } from '@vben/stores';
 
-import { DictText } from '#/components/dict';
-import { normalizeGenderCode } from '#/composables/use-dict';
-
 import {
   Alert,
   Button,
@@ -18,15 +15,16 @@ import {
   message,
   Modal,
   Pagination,
-  Select,
   Spin,
   Table,
   Tooltip,
 } from 'antdv-next';
 
-import { listClazzesApi } from '#/api/clazz';
 import { listStudentsApi, listUnassignedStudentsApi } from '#/api/enrollment';
 import { pickApiResponse, resolveErrorMessage } from '#/api/types';
+import { ClazzSelect } from '#/components/clazz';
+import { DictText } from '#/components/dict';
+import { normalizeGenderCode } from '#/composables/use-dict';
 import { useClazzAccess } from '#/features/clazz/useClazzAccess';
 import { $t } from '#/locales';
 import { useCampusStore } from '#/store/campus';
@@ -85,70 +83,36 @@ const filters = reactive<{
 const appliedFilters = ref({ ...filters });
 let listSequence = 0;
 
-const clazzLoading = ref(false);
-const clazzRows = ref<ClazzView[]>([]);
-let clazzSequence = 0;
-
-const clazzOptions = computed(() =>
-  clazzRows.value.map((row) => {
-    const baseName = row.displayName || row.name;
-    const label =
-      !campusStore.campusId && row.campusName
-        ? `${row.campusName} · ${baseName}`
-        : baseName;
-    return {
-      label,
-      value: row.clazzId,
-    };
-  }),
-);
+const selectedClazz = ref<ClazzView | null>(null);
 
 const activeClazzLabel = computed(() => {
   if (unassigned.value || !appliedFilters.value.clazzId) return '';
-  const matched = clazzOptions.value.find(
-    (option) => option.value === appliedFilters.value.clazzId,
-  );
-  return matched?.label ?? appliedFilters.value.clazzId;
+  const clazz = selectedClazz.value;
+  if (clazz && clazz.clazzId === appliedFilters.value.clazzId) {
+    const baseName = clazz.displayName || clazz.name;
+    return !campusStore.campusId && clazz.campusName
+      ? `${clazz.campusName} · ${baseName}`
+      : baseName;
+  }
+  return appliedFilters.value.clazzId;
 });
 
-async function loadClazzOptions(): Promise<void> {
-  const token = ++clazzSequence;
-  if (!clazzAccess.canReadClazz.value) {
-    clazzRows.value = [];
-    clazzLoading.value = false;
-    return;
-  }
-  clazzLoading.value = true;
-  try {
-    const result = await listClazzesApi({
-      campusId: campusStore.campusId || undefined,
-      page: 1,
-      size: 200,
-      status: 'ACTIVE',
-    });
-    if (token !== clazzSequence) return;
-    clazzRows.value = result.items;
-  } catch {
-    if (token !== clazzSequence) return;
-    clazzRows.value = [];
-  } finally {
-    if (token === clazzSequence) clazzLoading.value = false;
-  }
-}
-
-function handleClazzChange(value: unknown): void {
-  filters.clazzId =
-    typeof value === 'string' && value.trim().length > 0 ? value : undefined;
+function handleClazzChange(value: string | undefined): void {
+  filters.clazzId = value;
   search();
 }
 
 function clearClazzFilter(): void {
   filters.clazzId = undefined;
+  selectedClazz.value = null;
   search();
 }
 
 const statusOptions = computed(() => [
-  { label: $t('page.enrollment.common.statusActive'), value: 'ACTIVE' as const },
+  {
+    label: $t('page.enrollment.common.statusActive'),
+    value: 'ACTIVE' as const,
+  },
   { label: $t('page.enrollment.common.statusLeft'), value: 'LEFT' as const },
 ]);
 
@@ -338,21 +302,18 @@ watch(
   () => accessStore.currentTenantId,
   () => {
     listSequence++;
-    clazzSequence++;
     closeCreate();
     closeQuickDrawer();
     quickDrawerStudent.value = null;
     rows.value = [];
-    clazzRows.value = [];
     loading.value = false;
-    clazzLoading.value = false;
     total.value = '0';
     pageCount.value = 0;
     page.value = 1;
     filters.clazzId = undefined;
+    selectedClazz.value = null;
     appliedFilters.value = { ...filters };
     void loadList();
-    void loadClazzOptions();
   },
 );
 watch(
@@ -360,7 +321,7 @@ watch(
   () => {
     const hadClazzFilter = Boolean(appliedFilters.value.clazzId);
     filters.clazzId = undefined;
-    void loadClazzOptions();
+    selectedClazz.value = null;
     if (hadClazzFilter) {
       search();
     }
@@ -369,13 +330,9 @@ watch(
 watch(
   () => clazzAccess.canReadClazz.value,
   (allowed) => {
-    if (allowed) {
-      void loadClazzOptions();
-      return;
+    if (!allowed) {
+      selectedClazz.value = null;
     }
-    clazzSequence++;
-    clazzRows.value = [];
-    clazzLoading.value = false;
   },
 );
 onBeforeRouteLeave(async () => {
@@ -409,7 +366,6 @@ watch(
 );
 onMounted(() => {
   void loadList();
-  void loadClazzOptions();
 });
 </script>
 
@@ -502,19 +458,16 @@ onMounted(() => {
         </div>
 
         <div class="kmp-toolbar__controls">
-          <Select
-            v-model:value="filters.clazzId"
+          <ClazzSelect
+            :model-value="filters.clazzId"
             allow-clear
             aria-label="筛选当前班级"
             class="w-full sm:w-52"
             data-testid="kmp-student-clazz-filter"
-            :disabled="unassigned || !clazzAccess.canReadClazz.value"
-            :loading="clazzLoading"
-            option-filter-prop="label"
-            :options="clazzOptions"
+            :disabled="unassigned"
             placeholder="全部班级"
-            show-search
             @change="handleClazzChange"
+            @resolved="selectedClazz = $event"
           />
           <Input
             v-model:value="filters.keyword"
@@ -584,8 +537,7 @@ onMounted(() => {
           :pagination="false"
           :row-class-name="
             (row: StudentView) =>
-              quickDrawerOpen &&
-              quickDrawerStudent?.studentId === row.studentId
+              quickDrawerOpen && quickDrawerStudent?.studentId === row.studentId
                 ? 'kmp-row-selected'
                 : ''
           "
@@ -719,31 +671,31 @@ onMounted(() => {
 .kmp-toolbar {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 12px;
   padding: 10px 12px;
+  background: var(--kmp-bg-canvas);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-canvas);
 }
 
 .kmp-toolbar__controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
   min-width: 0;
 }
 
 .kmp-segmented {
   display: inline-flex;
-  align-items: center;
   gap: 2px;
+  align-items: center;
   padding: 3px;
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border);
   border-radius: 7px;
-  background: var(--kmp-bg-subtle);
 }
 
 .kmp-segmented__btn {
@@ -751,14 +703,14 @@ onMounted(() => {
   align-items: center;
   height: 26px;
   padding: 0 10px;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--kmp-text-secondary);
   font-size: 12.5px;
   font-weight: 500;
+  color: var(--kmp-text-secondary);
   white-space: nowrap;
   cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
   transition:
     background-color 120ms ease,
     color 120ms ease;
@@ -769,25 +721,25 @@ onMounted(() => {
 }
 
 .kmp-segmented__btn.is-active {
-  background: var(--kmp-bg-elevated);
   color: var(--kmp-text-primary);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  background: var(--kmp-bg-elevated);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
 }
 
 .kmp-segmented__btn:disabled {
-  opacity: 0.55;
   cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .kmp-student-name-link {
   padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--kmp-text-primary);
   font-weight: 600;
+  color: var(--kmp-text-primary);
   text-align: left;
-  cursor: pointer;
   word-break: break-word;
+  cursor: pointer;
+  background: transparent;
+  border: none;
 }
 
 .kmp-student-name-link:hover {
@@ -796,15 +748,15 @@ onMounted(() => {
 
 .kmp-row-actions {
   display: inline-flex;
-  align-items: center;
   gap: 10px;
+  align-items: center;
 }
 
 .kmp-filter-chips {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
+  align-items: center;
   font-size: 12px;
 }
 
@@ -815,14 +767,14 @@ onMounted(() => {
 
 .kmp-filter-chip {
   display: inline-flex;
-  align-items: center;
   gap: 4px;
+  align-items: center;
   height: 24px;
   padding: 0 6px 0 8px;
+  color: var(--kmp-text-primary);
+  background: var(--kmp-bg-subtle);
   border: 1px solid var(--kmp-border);
   border-radius: 9999px;
-  background: var(--kmp-bg-subtle);
-  color: var(--kmp-text-primary);
 }
 
 .kmp-filter-chip__name {
@@ -839,29 +791,29 @@ onMounted(() => {
   justify-content: center;
   width: 16px;
   height: 16px;
-  border: none;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--kmp-text-muted);
   font-size: 13px;
   line-height: 1;
+  color: var(--kmp-text-muted);
   cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
 }
 
 .kmp-filter-chip__close:hover {
-  background: var(--kmp-bg-hover);
   color: var(--kmp-text-primary);
+  background: var(--kmp-bg-hover);
 }
 
 .kmp-filter-chips__clear {
   padding: 2px 6px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--kmp-primary-text);
   font-size: 12px;
   font-weight: 500;
+  color: var(--kmp-primary-text);
   cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
 }
 
 .kmp-filter-chips__clear:hover {

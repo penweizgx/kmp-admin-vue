@@ -226,6 +226,7 @@ export function useAttendanceScope(
     campusId: computed(() => readyScope.value?.campusId),
     today: computed(() => data.value?.today),
     readyScope,
+    scopeType: computed(() => data.value?.scope),
     clazzId,
     clazzOptions,
     closeStudent,

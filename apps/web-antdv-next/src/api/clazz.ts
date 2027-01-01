@@ -95,6 +95,8 @@ export interface ClazzView {
   capacity: null | number;
   clazzId: string;
   clazzType: ClazzType;
+  /** 最近一次结班的业务日期（`YYYY-MM-DD`），仅作展示/分组/排序；`ACTIVE` 恒为 `null`。 */
+  closedDate: null | string;
   /** 服务端派生的当前年级；前端**不重算**，`null` 显示「—」。 */
   currentGradeLevel: null | string;
   currentGradeName: null | string;

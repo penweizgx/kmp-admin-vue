@@ -21,6 +21,7 @@ import {
 } from 'antdv-next';
 
 import { billingApi } from '#/api/billing';
+import { ClazzSelect } from '#/components/clazz';
 import { BILLING_ACCESS } from '#/features/billing/access';
 import { GAP_STATES, studentLabel } from '#/features/billing/forms';
 import { useBillingRead } from '#/features/billing/useBillingRead';
@@ -71,7 +72,6 @@ watch(
   { immediate: true },
 );
 
-const classes = useBillingRead(() => campus.id, api.classes, onError);
 const catalog = useBillingRead(() => campus.id, api.catalog, onError);
 const dues = useBillingRead(
   () =>
@@ -94,12 +94,6 @@ const students = useBillingRead(
   onError,
 );
 const visibleDues = computed(() => dues.value.value?.items ?? []);
-const classOptions = computed(() =>
-  (classes.value.value ?? []).map(({ id, name }) => ({
-    value: id,
-    label: name,
-  })),
-);
 const subjectOptions = computed(() =>
   (catalog.value.value?.subjects ?? []).map(({ id, name }) => ({
     value: id,
@@ -211,12 +205,12 @@ function changeStudent() {
           placeholder="姓名或学籍号"
           @press-enter="search"
         />
-        <Select
-          v-model:value="clazzId"
+        <ClazzSelect
+          v-model="clazzId"
           allow-clear
           aria-label="班级"
+          :campus-id="campus.id"
           class="bc-filter-select"
-          :options="classOptions"
           placeholder="全部班级"
         />
         <Select
@@ -290,7 +284,10 @@ function changeStudent() {
         >
           <div class="bc-cell-stack">
             <span class="bc-cell-primary">{{ student.name }}</span>
-            <span v-if="studentSecondary(student)" class="bc-cell-sub kmp-tabular">
+            <span
+              v-if="studentSecondary(student)"
+              class="bc-cell-sub kmp-tabular"
+            >
               {{ studentSecondary(student) }}
             </span>
           </div>
@@ -335,13 +332,10 @@ function changeStudent() {
     <!-- Pending Dues Table -->
     <template v-else>
       <BillingReadState
-        :failed="
-          dues.failed.value || catalog.failed.value || classes.failed.value
-        "
+        :failed="dues.failed.value || catalog.failed.value"
         @retry="
           dues.refresh();
           catalog.refresh();
-          classes.refresh();
         "
       />
 
@@ -450,16 +444,16 @@ function changeStudent() {
 .bc-filter-bar {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 12px;
 }
 
 .bc-filter-fields {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bc-filter-keyword {
@@ -476,8 +470,8 @@ function changeStudent() {
 
 .bc-filter-actions {
   display: inline-flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
 }
 
 .bc-panel {
@@ -485,16 +479,16 @@ function changeStudent() {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
+  background: var(--kmp-bg-elevated);
   border: 1px solid var(--kmp-border);
   border-radius: 8px;
-  background: var(--kmp-bg-elevated);
 }
 
 .bc-panel__header {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
 
 .bc-panel__title {
@@ -512,9 +506,9 @@ function changeStudent() {
 .bc-student-row {
   display: flex;
   flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   padding: 10px 4px;
   border-bottom: 1px solid var(--kmp-border-subtle);
 }
@@ -536,12 +530,12 @@ function changeStudent() {
 }
 
 .bc-cell-primary {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 500;
   color: var(--kmp-text-primary);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .bc-cell-secondary {
@@ -551,17 +545,17 @@ function changeStudent() {
 }
 
 .bc-cell-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11.5px;
   color: var(--kmp-text-muted);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .bc-gap-cell {
   display: inline-flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
   white-space: nowrap;
 }
 

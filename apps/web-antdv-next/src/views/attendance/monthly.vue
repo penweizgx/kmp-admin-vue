@@ -22,7 +22,6 @@ import {
   Input,
   message,
   Modal,
-  Select,
   Spin,
   Tag,
 } from 'antdv-next';
@@ -37,6 +36,7 @@ import {
   getClassReportApi,
 } from '#/api/attendance';
 import { pickApiResponse } from '#/api/types';
+import { ClazzSelect } from '#/components/clazz';
 import { attendanceScopeGateway } from '#/features/attendance/context/attendance-scope-gateway';
 import { useAttendanceScope } from '#/features/attendance/context/useAttendanceScope';
 import { useAttendanceSession } from '#/features/attendance/context/useAttendanceSession';
@@ -85,13 +85,10 @@ const REPORT_STATUS_COLOR: Record<ClassReportStatus, string> = {
   STALE: 'warning',
 };
 
-const clazzOptions = computed(() =>
-  scope.clazzOptions.value.map((c) => ({
-    label: c.closed
-      ? `${c.displayName}（${$t('attendance.page.closedClazz')}）`
-      : c.displayName,
-    value: c.clazzId,
-  })),
+const allowedClazzIds = computed(() =>
+  scope.scopeType.value === 'CLAZZ'
+    ? scope.clazzOptions.value.map((item) => item.clazzId)
+    : undefined,
 );
 
 const panelContext = computed(() => {
@@ -129,7 +126,8 @@ watch(
       (c) => c.clazzId === clazzId.value,
     );
     if (!valid) {
-      clazzId.value = scope.clazzOptions.value[0]?.clazzId;
+      const firstOpen = scope.clazzOptions.value.find((c) => !c.closed);
+      clazzId.value = (firstOpen ?? scope.clazzOptions.value[0])?.clazzId;
     }
   },
   { immediate: true },
@@ -434,9 +432,11 @@ async function submitUnlock() {
           class="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3"
         >
           <div class="flex flex-wrap items-center gap-2">
-            <Select
-              v-model:value="clazzId"
-              :options="clazzOptions"
+            <ClazzSelect
+              v-model="clazzId"
+              :allow-closed="true"
+              :allowed-clazz-ids="allowedClazzIds"
+              :campus-id="scope.campusId.value"
               :placeholder="$t('attendance.page.pickClazz')"
               class="min-w-[180px]"
             />
